@@ -35,6 +35,7 @@ js/app.js             la app (rutas, práctica, diagnóstico, simulacro, panel, 
 modules/modules.json  lista de asignaturas y sus archivos (en orden de carga)
 modules/matematicas/  gen.js · content.js · content-f2.js · detective.js · lab.js
 modules/fisica/       gen.js · content.js · detective.js · lab.js
+modules/grammar/      gen.js · content.js · detective.js · lab.js
 sw.js                 caché sin conexión (precarga el núcleo y todo lo listado en modules.json)
 probar.bat            servidor local para probar
 repo.bat, tools/      sincronización con GitHub
@@ -60,7 +61,7 @@ repo.bat, tools/      sincronización con GitHub
    ```
 4. Sube la versión en `index.html` (`BRUJULA_VERSION` y los `?v=`), en `sw.js` (`CACHE` y `V`) y en `js/app.js` (`VERSION`).
 
-Cada ejercicio generado devuelve `{ type: 'num'|'exp'|'nc'|'mc', prompt, answerText, solution, check(input) → {ok, err} }`; `num` acepta `unit` y `hint`. El código de error de `check` debe existir en `ERR`; su campo `lens` apunta a la explicación que lo resuelve.
+Cada ejercicio generado devuelve `{ type: 'num'|'exp'|'nc'|'mc'|'txt', prompt, answerText, solution, check(input) → {ok, err} }`; `num` acepta `unit` y `hint`; `txt` usa `parts` (texto y `null` por cada hueco) y `check` recibe `{ g: [lo escrito en cada hueco] }`. El código de error de `check` debe existir en `ERR`; su campo `lens` apunta a la explicación que lo resuelve.
 
 ## Datos
 - Se guardan en `localStorage` con la clave `brujula.v1` (la misma desde la v1: actualizar no borra nada).

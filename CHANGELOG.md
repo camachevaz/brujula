@@ -4,6 +4,25 @@ Todos los cambios relevantes de Brújula. El formato sigue [Keep a Changelog](ht
 
 Para publicar una versión: sube todo el contenido de la carpeta y comprueba en **Más** que aparezca el número de versión nuevo. Si no aparece, cierra la app y vuelve a abrirla.
 
+## [3.2.0] — 2026-11-09
+
+Nueva asignatura: **Grammar** (inglés), a partir de los apuntes del cuaderno. Examen: jueves 12 de noviembre.
+
+### Agregado
+- **Módulo de Grammar** (`modules/grammar/`):
+  - Temas del examen: *Present simple* (con palabras de frecuencia), *Present continuous*, *Non-action verbs*, *Future: going to*, *Past simple*, *Past continuous* y *¿Qué tiempo uso?*. Bases: *Sujetos y verbo to be*, *Ortografía -s/-es/-ies*, *Ortografía -ing* y *Pasado: -ed e irregulares*.
+  - Lo que los apuntes dejaron incompleto (negativo y preguntas del past simple, lugar de las palabras de frecuencia, preguntas del past continuous) se completó con la gramática estándar del nivel.
+  - 38 explicaciones en los cuatro enfoques, en español con ejemplos en inglés y las tablas de dos columnas de los apuntes. Colores para sujeto, auxiliar y verbo.
+  - 26 tipos de ejercicio generados (huecos para escribir y opción múltiple). Aceptan contracciones y formas completas (doesn't = does not), mayúsculas y punto final.
+  - Reconoce 24 tipos de error: falta o sobra la -s, do/does, verbo con -s o en pasado después de does/did, contracción mal escrita (doe'snt), am/is/are y was/were, falta to be o -ing, do con -ing, non-action verbs con -ing, going to + verbo con -s, pasado irregular con -ed, ortografía de -s, -ing y -ed, acción larga y corta con when, lugar de la palabra de frecuencia, tiempo equivocado y plan contra predicción.
+  - Detective de Grammar con 14 casos.
+  - Laboratorio: *Arma la oración* (sujeto, tiempo, forma y verbo, con colores) y *Línea del tiempo* (Past · Now · Future).
+  - Diagnóstico de 10 ejercicios, simulacro de 13 y plan de lunes a miércoles.
+- Núcleo: nuevo tipo de ejercicio `txt`: oraciones con huecos para escribir. Enter pasa al siguiente hueco vacío. El registro guarda la oración completa con lo que escribió.
+
+### Cambiado
+- Caché del service worker: `brujula-v3.2.0`.
+
 ## [3.1.1] — 2026-11-04
 
 ### Corregido

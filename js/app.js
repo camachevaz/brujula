@@ -135,7 +135,7 @@
   window.addEventListener('hashchange', render);
 
   /* Si algo falla, mostrarlo en pantalla en lugar de dejarla en blanco */
-  const VERSION = '3.1.1';
+  const VERSION = '3.2.0';
   function showError(err, where) {
     try { console.error(err); } catch (e) { }
     const main = $('#main'); if (!main) return;
@@ -231,6 +231,8 @@
     if (it.type === 'exp') return `<div class="answer expans">${it.fields.map((l, i) => `<span class="expin"><span class="base">${l}</span><input class="sup-in" id="in-e${i}" inputmode="decimal" autocomplete="off" aria-label="exponente de ${l}">${pm('in-e' + i)}</span>`).join('')}</div><p class="hint">Escribe el exponente de cada letra.</p>`;
     if (it.type === 'nc') return `<div class="answer ncans"><input class="ans" id="in-c" inputmode="decimal" autocomplete="off" aria-label="coeficiente" placeholder="coeficiente"><span> × 10</span><span class="expin"><input class="sup-in" id="in-e" inputmode="decimal" autocomplete="off" aria-label="exponente">${pm('in-e')}</span></div>`;
     if (it.type === 'mc') return `<div class="mc">${it.options.map((o, i) => `<button type="button" class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+    // Oración con huecos para escribir (idiomas): parts = ['She ', null, ' TV.'] — null es un hueco
+    if (it.type === 'txt') { let k = 0; return `<p class="txt-sent" lang="en">${it.parts.map((p) => p === null ? `<input class="gapin" id="in-g${k}" data-g="${k++}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="en" aria-label="espacio ${k}" size="${it.size || 9}">` : p).join('')}</p>${it.hint ? `<p class="hint">${it.hint}</p>` : ''}`; }
     return '';
   }
   function readInput(root, it) {
@@ -238,15 +240,24 @@
     if (it.type === 'exp') return { e: it.fields.map((_, i) => $('#in-e' + i, root).value) };
     if (it.type === 'nc') return { c: $('#in-c', root).value, e: $('#in-e', root).value };
     if (it.type === 'mc') { const s = $('.opt.sel', root); return { choice: s ? Number(s.dataset.i) : null }; }
+    if (it.type === 'txt') return { g: $$('.gapin', root).map((i) => i.value) };
   }
-  const inputText = (it, inp) => it.type === 'num' ? inp.v : it.type === 'exp' ? it.fields.map((l, i) => l + '^' + inp.e[i]).join(' ') : it.type === 'nc' ? inp.c + ' × 10^' + inp.e : (inp.choice !== null ? strip(it.options[inp.choice]) : '');
+  // Oración completa con lo que escribió, para el registro
+  const txtFilled = (it, g) => { let k = 0; return strip(it.parts.map((p) => p === null ? '[' + (g[k++] || '') + ']' : p).join('')); };
+  const inputText = (it, inp) => it.type === 'txt' ? txtFilled(it, inp.g) : it.type === 'num' ? inp.v : it.type === 'exp' ? it.fields.map((l, i) => l + '^' + inp.e[i]).join(' ') : it.type === 'nc' ? inp.c + ' × 10^' + inp.e : (inp.choice !== null ? strip(it.options[inp.choice]) : '');
+  const qText = (it) => (strip(it.prompt) + (it.type === 'txt' ? ' ' + txtFilled(it, it.parts.map(() => '___')).replace(/\[___\]/g, '___') : '')).slice(0, 160);
   function wireInputs(root, onEnter) {
     $$('.pm', root).forEach((b) => b.addEventListener('click', () => {
       const i = $('#' + b.dataset.target, root); const v = i.value.trim();
       i.value = v.startsWith('-') || v.startsWith('−') ? v.slice(1) : '−' + v; i.focus();
     }));
     $$('.opt', root).forEach((b) => b.addEventListener('click', () => { $$('.opt', root).forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); }));
-    $$('input', root).forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); onEnter(); } }));
+    $$('input', root).forEach((i) => i.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return; e.preventDefault();
+      // En oraciones con varios huecos, Enter pasa al siguiente hueco vacío
+      if (i.classList.contains('gapin')) { const nx = $$('.gapin', root).find((g) => g !== i && !g.value.trim()); if (nx) { nx.focus(); return; } }
+      onEnter();
+    }));
     const first = $('input', root); if (first && window.matchMedia('(pointer:fine)').matches) first.focus();
   }
   function errBox(r, it) {
@@ -305,7 +316,7 @@
     function finish(it, inp, r, t0) {
       S.n++; if (r.ok) { S.ok++; S.streak++; S.best = Math.max(S.best, S.streak); } else S.streak = 0;
       S.marks.push(r.ok);
-      Store.addAttempt({ id: uid(), t: Date.now(), topic: it.topic, sub: it.sub, ok: r.ok, err: r.err, mode: P.mode, ses: Store.d.settings.ses, ms: Date.now() - t0, q: strip(it.prompt).slice(0, 140), a: inp ? inputText(it, inp) : '(no sé)' });
+      Store.addAttempt({ id: uid(), t: Date.now(), topic: it.topic, sub: it.sub, ok: r.ok, err: r.err, mode: P.mode, ses: Store.d.settings.ses, ms: Date.now() - t0, q: qText(it), a: inp ? inputText(it, inp) : '(no sé)' });
       $('.marks', el).innerHTML = S.marks.map((m) => `<i class="${m ? 'ok' : 'no'}"></i>`).join('') + '<i></i>'.repeat(Math.max(0, S.total - S.marks.length));
       $('.streak', el).textContent = S.streak >= 3 ? S.streak + ' seguidas' : '';
       const card = $('.item', stage);
@@ -377,7 +388,7 @@
       box.innerHTML = `<div class="item mini"><p class="small muted">${k + 1} de ${N}</p><div class="prompt">${it.prompt}</div>${inputHTML(it)}<div class="row gap mt"><button type="button" class="btn sm" data-chk>Revisar</button><button type="button" class="btn ghost sm" data-skip>No sé</button></div><div data-fb></div></div>`;
       const done = (inp, r) => {
         if (r.ok) okc++;
-        Store.addAttempt({ id: uid(), t: Date.now(), topic: it.topic, sub: it.sub, ok: r.ok, err: r.err, mode: 'lens', lens: lid, kind, ses: Store.d.settings.ses, ms: Date.now() - t0, q: strip(it.prompt).slice(0, 140), a: inp ? inputText(it, inp) : '(no sé)' });
+        Store.addAttempt({ id: uid(), t: Date.now(), topic: it.topic, sub: it.sub, ok: r.ok, err: r.err, mode: 'lens', lens: lid, kind, ses: Store.d.settings.ses, ms: Date.now() - t0, q: qText(it), a: inp ? inputText(it, inp) : '(no sé)' });
         $$('input,.opt,.pm,[data-chk],[data-skip]', box).forEach((x) => (x.disabled = true));
         $('[data-fb]', box).innerHTML = (r.ok ? `<div class="fb good"><b>Correcto</b></div>` : (r.err === 'SKIP' ? '' : errBox(r, it)) + `<p class="small muted">Respuesta: <span class="mono">${it.answerText}</span></p><details class="sol"><summary>Ver solución</summary>${it.solution}</details>`) + `<button type="button" class="btn sm mt" data-nx>${k + 1 >= N ? 'Ver resultado' : 'Siguiente'}</button>`;
         $('[data-nx]', box).addEventListener('click', () => { k++; step(); });
@@ -416,7 +427,7 @@
         const first = found && picks.length === 1;
         S.n++; if (first) S.ok++; else if (found) S.hint++;
         S.marks.push(first ? 2 : found ? 1 : 0); drawMarks();
-        Store.addAttempt({ id: uid(), t: Date.now(), topic: it.topic, sub: 'detective', ok: first, found, err: null, det: it.err, mode: 'detective', ses: Store.d.settings.ses, ms: Date.now() - t0, q: strip(it.prompt).slice(0, 140), a: 'pasos ' + picks.map((p) => p + 1).join(', ') });
+        Store.addAttempt({ id: uid(), t: Date.now(), topic: it.topic, sub: 'detective', ok: first, found, err: null, det: it.err, mode: 'detective', ses: Store.d.settings.ses, ms: Date.now() - t0, q: qText(it), a: 'pasos ' + picks.map((p) => p + 1).join(', ') });
         $$('.det-step', stage).forEach((x) => {
           x.disabled = true; const xi = Number(x.dataset.i);
           if (xi === it.wrong) { x.classList.add('is-wrong'); $('.det-txt', x).insertAdjacentHTML('beforeend', ' <span class="det-lbl">aquí empieza</span>'); }
@@ -461,7 +472,7 @@
         const r = skip ? { ok: false, err: 'SKIP' } : it.check(inp);
         if (!skip && r.err === 'INVALID') { $('#fb', stage).innerHTML = `<div class="fb neutral">${Gen.ERR.INVALID.m} O elige “No sé”.</div>`; return; }
         res.push({ it, inp, r });
-        Store.addAttempt({ id: uid(), t: Date.now(), topic: it.topic, sub: it.sub, ok: r.ok, err: r.err, mode: opts.mode, ses: Store.d.settings.ses, ms: Date.now() - ti, q: strip(it.prompt).slice(0, 140), a: inp ? inputText(it, inp) : '(no sé)' });
+        Store.addAttempt({ id: uid(), t: Date.now(), topic: it.topic, sub: it.sub, ok: r.ok, err: r.err, mode: opts.mode, ses: Store.d.settings.ses, ms: Date.now() - ti, q: qText(it), a: inp ? inputText(it, inp) : '(no sé)' });
         i++; show();
       };
       $('#nx', stage).addEventListener('click', () => go(false));

@@ -379,3 +379,25 @@ body.focus-clean .banner, body.focus-clean .stats, body.focus-clean .streak, bod
 body.has-fbar #toast { bottom: calc(140px + env(safe-area-inset-bottom)); }
 .fb-in > .fb-lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fb-in .btn.sm { white-space: nowrap; }
+
+/* Oraciones con huecos (idiomas) */
+.txt-sent { font-size: 1.15rem; line-height: 2.4; margin: .4rem 0; }
+.txt-sent .gapin { font: inherit; font-size: 1.05rem; padding: .15rem .45rem; min-width: 5ch; max-width: 100%; border: 0; border-bottom: 2px solid var(--accent); border-radius: 6px 6px 0 0; background: var(--surface-2); color: var(--text); text-align: center; }
+.txt-sent .gapin:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.txt-sent .gapin:disabled { opacity: .85; }
+.gtab { border-collapse: collapse; margin: .5rem 0; font-size: .97rem; }
+.gtab td, .gtab th { border: 1px solid var(--line); padding: .3rem .55rem; text-align: left; vertical-align: top; }
+.gtab th { background: var(--surface-2); }
+.en { font-family: var(--font); font-style: italic; }
+.g-s { color: #2f6db5; font-weight: 600; } .g-a { color: #b5562f; font-weight: 600; } .g-v { color: #2f8a5b; font-weight: 600; } .g-x { color: #b3261e; text-decoration: line-through; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .g-s { color: #8db8ef; } :root:not([data-theme="light"]) .g-a { color: #f0a283; } :root:not([data-theme="light"]) .g-v { color: #7fd3a6; } :root:not([data-theme="light"]) .g-x { color: #f28b82; } }
+:root[data-theme="dark"] .g-s { color: #8db8ef; } :root[data-theme="dark"] .g-a { color: #f0a283; } :root[data-theme="dark"] .g-v { color: #7fd3a6; } :root[data-theme="dark"] .g-x { color: #f28b82; }
+.tl { display: flex; align-items: center; gap: 0; margin: .8rem 0; position: relative; }
+.tl-line { position: absolute; left: 0; right: 0; top: 50%; height: 3px; background: var(--line); }
+.tl span { position: relative; flex: 1; text-align: center; padding: .35rem .2rem; border-radius: 8px; font-size: .92rem; }
+.tl span b { display: block; }
+.tl span.on { background: var(--accent-soft); color: var(--accent); }
+.gb-sel { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .5rem; margin: .5rem 0; }
+.gb-sel label { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; color: var(--muted); }
+.gb-sel select { font: inherit; padding: .4rem; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface); color: var(--text); }
+.gb-out { font-size: 1.35rem; margin: .8rem 0 .3rem; line-height: 1.6; }
