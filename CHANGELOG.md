@@ -4,6 +4,12 @@ Todos los cambios relevantes de Brújula. El formato sigue [Keep a Changelog](ht
 
 Para publicar una versión: sube todo el contenido de la carpeta y comprueba en **Más** que aparezca el número de versión nuevo. Si no aparece, cierra la app y vuelve a abrirla.
 
+## [3.2.1] — 2026-11-09
+
+### Corregido
+- Detective de Grammar: un caso podía decir “Mike did her homework”. Ahora usa complementos sin pronombre de género.
+- Caché del service worker: `brujula-v3.2.1`.
+
 ## [3.2.0] — 2026-11-09
 
 Nueva asignatura: **Grammar** (inglés), a partir de los apuntes del cuaderno. Examen: jueves 12 de noviembre.

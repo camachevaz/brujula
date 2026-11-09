@@ -63,7 +63,7 @@
       fix: `${b} es irregular: ${en(b + ' → ' + V[b].past)} → ${en(`${S.w} ${V[b].past} ${comp} yesterday.`)}` };
   };
   D.G_BASE2 = () => {
-    const S = he3(); const [b, comp] = pick([['go', 'to school'], ['eat', 'breakfast'], ['see', 'her friends'], ['do', 'her homework'], ['buy', 'a ticket']]);
+    const S = he3(); const [b, comp] = pick([['go', 'to school'], ['eat', 'breakfast'], ['see', 'the new movie'], ['do', 'the homework'], ['buy', 'a ticket']]);
     return { topic: 'g_past', err: 'G_BASE', prompt: 'Pasar a negativo: ' + en(`${S.w} ${V[b].past} ${comp} last night.`), wrong: 2,
       steps: ['Pista: last night → past simple', 'Negativo: ' + en("didn't"), 'Verbo: ' + en(V[b].past), 'Resultado: ' + en(`${S.w} didn't ${V[b].past} ${comp} last night.`)],
       fix: `El pasado ya está en didn't; el verbo regresa a su forma base: ${en(`${S.w} didn't ${b} ${comp} last night.`)}` };
