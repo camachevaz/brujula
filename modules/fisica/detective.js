@@ -1,7 +1,7 @@
 /* Brújula · Física — Detective de errores (basado en los errores reales del cuaderno) */
 (function (global) {
   'use strict';
-  const { R, pick, fmt, round } = global.Kit; const { show, frac } = global.FisKit;
+  const { R, pick, fmt, round } = global.Kit; const { show, frac, trunc } = global.FisKit;
   const mono = (x) => '<span class="mono">' + x + '</span>';
   const D = {};
 
@@ -84,10 +84,77 @@
       fix: `No parte del reposo: vf = vi + a·t = ${vi} + ${show(a * t)} = ${show(vi + a * t)} m/s` };
   };
 
+
+  /* ---------- Periodo 2: segunda ley y caída libre ---------- */
+  const NEW = new Set();
+  const add = (k, f) => { D[k] = f; NEW.add(k); };
+  add('F_NW_DIV', () => {
+    const m = R(80, 250), a = pick([2, 2.5, 3, 4]);
+    return { topic: 'f_newton', err: 'F_NW_DIV', prompt: `Un proyectil de ${m} kg acelera a ${a} m/s². ¿Con qué fuerza sale?`, wrong: 1,
+      steps: [`Datos: m = ${m} kg, a = ${a} m/s²`, 'Fórmula: ' + mono('F = ' + frac('m', 'a')), 'Sustitución: ' + mono(`F = ${m} ÷ ${a}`), `Resultado: ${show(m / a)} N`],
+      fix: mono('F = m · a') + ` → (${m})(${a}) = ${show(m * a)} N` };
+  });
+  add('F_NW_DESP', () => {
+    const F = R(40, 90) * 10, a = pick([0.8, 1.2, 1.5, 2.5]);
+    return { topic: 'f_newton', err: 'F_NW_DESP', prompt: `Para mover una carretilla se necesitó una fuerza de ${F} N y aceleró ${a} m/s². Calcula su masa.`, wrong: 1,
+      steps: [`Datos: F = ${F} N, a = ${a} m/s²`, 'Fórmula: ' + mono('m = F · a'), 'Sustitución: ' + mono(`m = (${F})(${a})`), `Resultado: ${show(F * a)} kg`],
+      fix: mono('m = ' + frac('F', 'a')) + ` → ${F} ÷ ${a} = ${show(F / a)} kg` };
+  });
+  add('F_LB', () => {
+    const F = R(25, 60) * 10, a = pick([0.2, 0.4, 0.5]); const m = F / a;
+    return { topic: 'f_newton', err: 'F_LB', prompt: `Calcula la masa en libras de un objeto que se empuja con ${F} N y acelera ${a} m/s².`, wrong: 3,
+      steps: [`Datos: F = ${F} N, a = ${a} m/s²`, 'Fórmula: ' + mono('m = ' + frac('F', 'a')), `Sustitución: m = ${F} ÷ ${a} = ${show(m)} kg`, `Conversión: ${show(m)} × 0.454 = ${show(m * 0.454)} lb`],
+      fix: `La libra es más chica que el kg, así que el número debe crecer: ${show(m)} ÷ 0.454 = ${show(m / 0.454)} lb` };
+  });
+  add('F_NW_A', () => {
+    const m = R(20, 30) * 50, vk = R(80, 130), t = R(10, 20); const v = vk / 3.6, a = v / t;
+    return { topic: 'f_newton', err: 'F_NW_A', prompt: `Un móvil de ${m} kg parte del reposo y alcanza ${vk} km/h en ${t} s. ¿Qué fuerza desarrolló el motor?`, wrong: 2,
+      steps: [`Datos: m = ${m} kg, vi = 0, vf = ${vk} km/h, t = ${t} s`, `Conversión: ${vk} km/h = ${show(v)} m/s`, 'Fórmula: ' + mono('F = m · v'), `Sustitución: F = (${m})(${show(v)}) = ${show(m * v)} N`],
+      fix: `Primero la aceleración: a = ${show(v)} ÷ ${t} = ${show(a)} m/s². Luego F = (${m})(${show(a)}) = ${show(m * a)} N` };
+  });
+  add('F_NW_UNITS', () => {
+    const m = R(100, 140), vk = R(70, 90), mn = 2; const v = vk / 3.6, t = mn * 60, vi = 2; const a = (v - vi) / t;
+    return { topic: 'f_newton', err: 'F_UNITS', prompt: `Un móvil de ${m} kg parte a ${vi} m/s y alcanza ${vk} km/h en ${mn} min. ¿Qué fuerza se le aplicó?`, wrong: 2,
+      steps: [`Datos: vi = ${vi} m/s, vf = ${vk} km/h, t = ${mn} min`, `Conversión: ${vk} km/h = ${show(v)} m/s`, 'Sustitución: ' + mono('a = ' + frac(show(v) + ' − ' + vi, String(mn))) + ` = ${show((v - vi) / mn)} m/s²`, `F = (${m})(${show((v - vi) / mn)}) = ${show(m * (v - vi) / mn)} N`],
+      fix: `El tiempo debe ir en segundos: ${mn} min = ${t} s → a = ${show(v - vi)} ÷ ${t} = ${show(a)} m/s² → F = ${show(m * a)} N` };
+  });
+  add('F_T2', () => {
+    const t = pick([2, 2.5, 3, 4]);
+    return { topic: 'f_caida', err: 'F_T2', prompt: `Una piña cae de un pino y tarda ${t} s en llegar al suelo. ¿De qué altura cayó?`, wrong: 1,
+      steps: [`Datos: g = 9.81 m/s², t = ${t} s`, 'Sustitución: ' + mono(`h = (9.81)(${t}) ÷ 2`), `h = ${show(9.81 * t)} ÷ 2`, `Resultado: ${show(9.81 * t / 2)} m`],
+      fix: `t va al cuadrado: h = (9.81)(${t})² ÷ 2 = (9.81)(${t * t}) ÷ 2 = ${show(9.81 * t * t / 2)} m` };
+  });
+  add('F_HALF', () => {
+    const t = pick([1.5, 2, 3, 3.5]);
+    return { topic: 'f_caida', err: 'F_HALF', prompt: `Una piedra cae desde un puente y tarda ${t} s. ¿Cuál es la altura del puente?`, wrong: 1,
+      steps: ['Fórmula: ' + mono('h = ' + frac('g · t²', '2')), 'Sustitución: ' + mono(`h = (9.81)(${t})²`), `h = (9.81)(${t * t})`, `Resultado: ${show(9.81 * t * t)} m`],
+      fix: `Faltó dividir entre 2: h = ${show(9.81 * t * t)} ÷ 2 = ${show(9.81 * t * t / 2)} m` };
+  });
+  add('F_SQRT', () => {
+    const h = pick([5, 20, 45, 80]);
+    return { topic: 'f_caida', err: 'F_SQRT', prompt: `¿Con qué velocidad llega al suelo un objeto que se deja caer desde ${h} m?`, wrong: 2,
+      steps: ['Fórmula: ' + mono('v = √(2 · g · h)'), `Sustitución: (2)(9.81)(${h})`, `= ${show(2 * 9.81 * h)}`, `Resultado: v = ${show(2 * 9.81 * h)} m/s`],
+      fix: `Falta la raíz: v = √${show(2 * 9.81 * h)} = ${show(Math.sqrt(2 * 9.81 * h))} m/s` };
+  });
+  add('F_CL_DESP', () => {
+    const v = pick([19.6, 24.5, 29.4, 34.3]);
+    return { topic: 'f_caida', err: 'F_CL_DESP', prompt: `Una roca llega al suelo a ${v} m/s. ¿Cuánto tardó en caer?`, wrong: 1,
+      steps: ['Datos: g = 9.81 m/s², v = ' + v + ' m/s', 'Fórmula: ' + mono('t = v · g'), `Sustitución: (${v})(9.81)`, `Resultado: ${show(v * 9.81)} s`],
+      fix: mono('t = ' + frac('v', 'g')) + ` → ${v} ÷ 9.81 = ${show(v / 9.81)} s` };
+  });
+  add('F_TRUNC', () => {
+    const v = pick([29.4, 39.2, 19.6]); const t = v / 9.81; const tt = trunc(t, 2);
+    return { topic: 'f_caida', err: 'F_TRUNC', prompt: `Una roca cae desde un puente y llega al suelo a ${v} m/s. Calcula la altura del puente.`, wrong: 1,
+      steps: [`t = ${v} ÷ 9.81 = ${fmt(round(t, 5))}`, `t ≈ ${tt.toFixed(2)} s`, `h = (9.81)(${tt.toFixed(2)})² ÷ 2`, `Resultado: ${show(9.81 * tt * tt / 2)} m`],
+      fix: `${fmt(round(t, 5))} redondeado es ${round(t, 2).toFixed(2)}, no ${tt.toFixed(2)}. Mejor aún, usa todos los decimales: h = ${show(9.81 * t * t / 2)} m` };
+  });
+
+  D.F_NW_UNITS.errKey = 'F_UNITS';
   const ERRKEY = (k) => k.replace(/\d+$/, '');
   function make(errCounts) {
     const keys = Object.keys(D);
-    const w = keys.map((k) => 1 + 2 * Math.min(4, (errCounts && errCounts[ERRKEY(k)]) || 0));
+    // Los casos del tema actual pesan más que los del periodo anterior
+    const w = keys.map((k) => (NEW.has(k) ? 3 : 1) + 2 * Math.min(4, (errCounts && errCounts[D[k].errKey || ERRKEY(k)]) || 0));
     let r = Math.random() * w.reduce((a, b) => a + b, 0), k = keys[keys.length - 1];
     for (let i = 0; i < keys.length; i++) { r -= w[i]; if (r <= 0) { k = keys[i]; break; } }
     const it = D[k](); it.sentence = true; it.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); return it;

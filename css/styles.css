@@ -401,3 +401,26 @@ body.has-fbar #toast { bottom: calc(140px + env(safe-area-inset-bottom)); }
 .gb-sel label { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; color: var(--muted); }
 .gb-sel select { font: inherit; padding: .4rem; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface); color: var(--text); }
 .gb-out { font-size: 1.35rem; margin: .8rem 0 .3rem; line-height: 1.6; }
+
+/* ===== 3.3.0 · Paso a paso, periodo anterior, laboratorios de Física ===== */
+.hidden { display: none !important; }
+.gsteps { display: grid; gap: .6rem; margin: .4rem 0; }
+.gstep { border: 1px solid var(--line); border-radius: var(--r-sm); padding: .6rem .75rem; background: var(--surface-2); }
+.gstep.gs-ok { border-color: var(--pos); }
+.gstep.gs-shown { border-color: var(--neg); }
+.gs-h { display: flex; align-items: center; gap: .5rem; margin: 0 0 .25rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.gs-n { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--accent); color: var(--on-accent, #fff); font-weight: 700; font-size: .85rem; }
+.gstep.gs-ok .gs-n { background: var(--pos); }
+.gs-q { margin: .2rem 0 .4rem; }
+.gs-fb .fb { margin-top: .5rem; }
+.gstep .mc { margin-top: .3rem; }
+.prevsec { margin-top: 1.4rem; }
+.prevsec > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: .5rem; }
+.prevsec > summary::-webkit-details-marker { display: none; }
+.prevsec > summary h2 { display: inline; margin: 0; }
+.prevsec > summary::after { content: '▸'; color: var(--muted); }
+.prevsec[open] > summary::after { content: '▾'; }
+.prevsec > .grid { margin-top: .6rem; }
+.cart-track svg, .drop-lab svg { width: 100%; height: auto; max-height: 320px; }
+.cart-b { fill: var(--accent); opacity: .85; }
+svg.drop { width: 100%; max-width: 200px; height: auto; }

@@ -9,6 +9,9 @@
   const S = (st, title, ch, url) => ({ st, title, ch, url });
   const tri = (hl) => `<svg class="tri" viewBox="0 0 160 120" role="img" aria-label="triángulo d v t"><path d="M80 8 L152 112 L8 112 Z" class="tri-b"/><line x1="36" y1="72" x2="124" y2="72" class="tri-b"/><line x1="80" y1="72" x2="80" y2="112" class="tri-b"/><text x="80" y="58" class="tri-t ${hl === 'd' ? 'hl' : ''}">d</text><text x="56" y="102" class="tri-t ${hl === 'v' ? 'hl' : ''}">v</text><text x="104" y="102" class="tri-t ${hl === 't' ? 'hl' : ''}">t</text></svg>`;
 
+  const triL = (top, l, r) => `<svg class="tri" viewBox="0 0 160 120" role="img" aria-label="triángulo ${top} ${l} ${r}"><path d="M80 8 L152 112 L8 112 Z" class="tri-b"/><line x1="36" y1="72" x2="124" y2="72" class="tri-b"/><line x1="80" y1="72" x2="80" y2="112" class="tri-b"/><text x="80" y="58" class="tri-t">${top}</text><text x="56" y="102" class="tri-t">${l}</text><text x="104" y="102" class="tri-t">${r}</text></svg>`;
+  const dropSVG = () => { const pts = [0, 1, 2, 3].map((t) => 9.81 * t * t / 2); return `<svg class="drop" viewBox="0 0 120 200" role="img" aria-label="posiciones de una piedra que cae"><line x1="40" y1="10" x2="40" y2="190" class="w-eq"/>${pts.map((h, i) => { const y = 14 + h * 3.9; return `<circle cx="40" cy="${y}" r="6" class="w-pt"/><text x="54" y="${y + 4}" class="w-t">${i} s · ${h.toFixed(1)} m</text>`; }).join('')}</svg>`; };
+
   const TOPICS = [
     /* ================= BASES ================= */
     {
@@ -45,7 +48,7 @@
 <table class="tbl"><tr><th>Grande</th><th>Chica</th></tr>
 <tr><td>1 km</td><td>1000 m</td></tr><tr><td>1 m</td><td>100 cm = 1000 mm</td></tr><tr><td>1 mi</td><td>1609.34 m = 1.609 km</td></tr>
 <tr><td>1 m</td><td>3.281 ft (pies)</td></tr><tr><td>1 m</td><td>1.093 yd (yardas)</td></tr>
-<tr><td>1 h</td><td>60 min = 3600 s</td></tr><tr><td>1 min</td><td>60 s</td></tr><tr><td>1 kg</td><td>1000 g</td></tr><tr><td>1 lb</td><td>0.454 kg</td></tr></table>
+<tr><td>1 h</td><td>60 min = 3600 s</td></tr><tr><td>1 min</td><td>60 s</td></tr><tr><td>1 kg</td><td>1000 g</td></tr><tr><td>1 kg</td><td>2.2 lb (porque 1 lb = 0.454 kg)</td></tr></table>
 <p>Y si conoces una, conoces muchas: 1 km = 1000 m → 2 km = 2000 m → 0.5 km = 500 m.</p>
 <p class="small muted">Ojo con estas dos que se parecen: pies (3.281 por metro) y yardas (1.093 por metro).</p>`
         },
@@ -68,8 +71,8 @@
     },
     {
       id: 'f_despeje', kind: 'fund', title: 'Despejar fórmulas',
-      summary: 'Pasar de v = d/t a t = d/v, y de la fórmula de aceleración a vf, vi o t.',
-      prereq: [], subs: ['f_desp_vdt', 'f_desp_acel'], lab: ['f_tri'],
+      summary: 'Pasar de una fórmula a otra: d · v · t, aceleración, F = m · a y caída libre.',
+      prereq: [], subs: ['f_desp_vdt', 'f_desp_acel', 'f_desp_nw', 'f_desp_cl'], lab: ['f_tri'],
       lenses: [
         {
           id: 'desp-triangulo', kind: 'visual', title: 'El triángulo d · v · t',
@@ -114,7 +117,7 @@
 
     /* ================= TEMAS DEL EXAMEN ================= */
     {
-      id: 'f_conv', kind: 'tema', title: 'Factor unitario',
+      id: 'f_conv', kind: 'fund', title: 'Factor unitario',
       summary: 'Convertir velocidades (km/h, m/s, mi/h) tachando unidades.',
       prereq: ['f_regla3'], subs: ['f_fu'], lab: ['f_fu'],
       lenses: [
@@ -169,7 +172,7 @@
       ]
     },
     {
-      id: 'f_vel', kind: 'tema', title: 'Velocidad, distancia y tiempo',
+      id: 'f_vel', kind: 'repaso', title: 'Velocidad, distancia y tiempo',
       summary: 'Movimiento uniforme (MRU): calcular v, d o t con conversiones.',
       prereq: ['f_despeje', 'f_conv'], subs: ['f_v', 'f_d', 'f_t'], lab: ['f_tri', 'f_pista'],
       lenses: [
@@ -220,8 +223,8 @@
       ]
     },
     {
-      id: 'f_acel', kind: 'tema', title: 'Aceleración',
-      summary: 'Movimiento uniformemente acelerado (MRUA): a, vf, vi y t.',
+      id: 'f_acel', kind: 'fund', title: 'Aceleración',
+      summary: 'MRUA: a, vf, vi y t. Es el primer paso de los problemas de la segunda ley.',
       prereq: ['f_despeje', 'f_conv'], subs: ['f_a', 'f_vf', 'f_vi', 'f_ta'], lab: ['f_pista'],
       lenses: [
         {
@@ -265,9 +268,174 @@
       ]
     },
 
-    /* ================= TAMBIÉN EN SU LIBRO ================= */
+
+    /* ================= PERIODO 2: TEMAS DEL PARCIAL ================= */
     {
-      id: 'f_ondas', kind: 'extra', title: 'Ondas y sonido',
+      id: 'f_newton', kind: 'tema', title: 'Segunda ley de Newton',
+      summary: 'F = m · a: calcular fuerza, masa o aceleración, con libras, km/h y problemas en dos pasos.',
+      prereq: ['f_leyes', 'f_acel', 'f_conv'], subs: ['f_nw_f', 'f_nw_m', 'f_nw_a', 'f_nw_2', 'f_peso'], guided: ['f_g_nw'], lab: ['f_carrito'],
+      lenses: [
+        {
+          id: 'nw-tri', kind: 'visual', title: 'El triángulo F · m · a',
+          html: `<div class="two"><div>${triL('F', 'm', 'a')}</div><div><p>Es el mismo truco que el de d · v · t: <b>F</b> arriba; <b>m</b> y <b>a</b> abajo.</p>
+<ul><li>Tapas <b>F</b>: m y a quedan lado a lado → <b>F = m · a</b></li><li>Tapas <b>m</b>: F queda sobre a → <b>m = ${fr('F', 'a')}</b></li><li>Tapas <b>a</b>: F queda sobre m → <b>a = ${fr('F', 'm')}</b></li></ul></div></div>
+<p>Error frecuente: <span class="mono">F = ${fr('m', 'a')}</span>. La fuerza nunca se divide: con más masa o más aceleración se necesita <b>más</b> fuerza, así que se <b>multiplican</b>.</p>
+<p><a href="#/lab/f_carrito" class="btn ghost sm">Empujar el carrito</a></p>`
+        },
+        {
+          id: 'nw-historia', kind: 'historia', title: 'Empujar el carrito del súper',
+          html: `<p>Piensa en un carrito de supermercado:</p>
+<ul><li><b>Vacío</b> (poca masa): con un empujón suave sale disparado → mucha aceleración.</li>
+<li><b>Lleno</b> (mucha masa): con el mismo empujón apenas se mueve → poca aceleración.</li>
+<li>Para que el carrito lleno acelere igual que el vacío, hay que empujar <b>más fuerte</b>.</li></ul>
+<p>Eso es la segunda ley: <b>F = m · a</b>. La fuerza se mide en <b>newtons (N)</b>: 1 N es la fuerza que hace que 1 kg acelere 1 m/s².</p>
+<div class="ex"><p>Un proyectil de 150 kg acelera a 3 m/s². F = (150)(3) = <b>450 N</b>.</p><p>Una carretilla necesitó 680 N y aceleró 1.2 m/s². m = 680 ÷ 1.2 = <b>566.67 kg</b>.</p></div>`
+        },
+        {
+          id: 'nw-dos', kind: 'paso', title: 'Problemas en dos pasos',
+          html: `<p>Muchos problemas no te dan la aceleración: te dan <b>velocidades y tiempo</b>. Entonces son dos problemas en uno.</p>
+<ol><li><b>Datos:</b> m, vi, vf, t. “Parte del reposo” → vi = 0.</li>
+<li><b>Conversiones:</b> velocidades a <b>m/s</b>, tiempo a <b>segundos</b>, masa a <b>kg</b>.</li>
+<li><b>Paso 1, aceleración:</b> a = (vf − vi) ÷ t. Guarda todos los decimales.</li>
+<li><b>Paso 2, segunda ley:</b> F = m · a (o m = F ÷ a).</li>
+<li><b>Conversión final</b> si te piden libras.</li></ol>
+<div class="ex"><p>Un móvil de 1500 kg pasa del reposo a 120 km/h en 14 s.</p><p>120 km/h = 33.33 m/s · a = 33.33 ÷ 14 = 2.381 m/s² · F = (1500)(2.381) = <b>3,571.43 N</b></p></div>
+<p>Error frecuente: meter la <b>velocidad</b> en F = m · a. En la fórmula va la <b>aceleración</b> (m/s²).</p>`
+        },
+        {
+          id: 'nw-lb', kind: 'paso', title: 'Kilogramos y libras',
+          html: `<p>La fórmula funciona con <b>kilogramos</b>. Si te dan o te piden libras, convierte con <b>1 lb = 0.454 kg</b>.</p>
+<table class="tbl"><tr><th>De…</th><th>Se hace…</th><th>Porque…</th></tr><tr><td>lb → kg</td><td>× 0.454</td><td>el kg es más grande: el número se achica</td></tr><tr><td>kg → lb</td><td>÷ 0.454</td><td>la libra es más chica: el número crece</td></tr></table>
+<div class="ex"><p>m = 355 N ÷ 0.2 m/s² = 1,775 kg → 1,775 ÷ 0.454 = <b>3,909.69 lb</b></p></div>
+<p>Comprueba: en libras el número siempre sale <b>más grande</b> que en kg (un poco más del doble).</p>`
+        },
+        {
+          id: 'nw-patron', kind: 'patron', title: 'Doble fuerza, doble aceleración',
+          html: `<p>El mismo carrito de 10 kg:</p>
+<table class="tbl c"><tr><th>Fuerza</th><th>Aceleración</th></tr><tr><td>10 N</td><td>1 m/s²</td></tr><tr><td>20 N</td><td>2 m/s²</td></tr><tr><td>40 N</td><td>4 m/s²</td></tr></table>
+<p>Ahora la misma fuerza (20 N) con distintas masas:</p>
+<table class="tbl c"><tr><th>Masa</th><th>Aceleración</th></tr><tr><td>5 kg</td><td>4 m/s²</td></tr><tr><td>10 kg</td><td>2 m/s²</td></tr><tr><td>20 kg</td><td>1 m/s²</td></tr></table>
+<details class="sol"><summary>Ver el patrón</summary><p>Más fuerza → más aceleración (van <b>juntas</b>). Más masa → menos aceleración (van <b>al revés</b>). Por eso a = F ÷ m: la fuerza arriba y la masa abajo.</p></details>`
+        },
+        {
+          id: 'nw-peso', kind: 'historia', title: 'El peso también es una fuerza',
+          html: `<p>Cuando algo cae, la fuerza que lo jala es su <b>peso</b>, y la aceleración es la de la gravedad, <b>g = 9.81 m/s²</b>. Es la segunda ley con a = g:</p>
+<p class="mono">w = m · g</p>
+<div class="ex"><p>Una mochila de 6 kg pesa (6)(9.81) = <b>58.86 N</b>.</p><p>Algo que pesa 490.5 N tiene una masa de 490.5 ÷ 9.81 = <b>50 kg</b>.</p></div>`
+        }
+      ],
+      videos: [
+        S('Segunda ley', 'Segunda ley de Newton, ejercicios resueltos', 'Matemáticas profe Alex', yt('Matemáticas profe Alex segunda ley de Newton ejercicios')),
+        S('Segunda ley', 'Segunda ley de Newton', 'Khan Academy Español', ka('segunda ley de Newton')),
+        S('Dos pasos', 'Fuerza a partir de velocidad y tiempo', 'YouTube', yt('segunda ley de Newton calcular fuerza con velocidad inicial final y tiempo secundaria')),
+        S('Masa y peso', 'Diferencia entre masa y peso', 'YouTube', yt('diferencia entre masa y peso secundaria w = m g'))
+      ]
+    },
+    {
+      id: 'f_caida', kind: 'tema', title: 'Caída libre',
+      summary: 'Objetos que se dejan caer: velocidad, tiempo y altura con g = 9.81 m/s².',
+      prereq: ['f_acel', 'f_redondeo', 'f_conv'], subs: ['f_cl_v', 'f_cl_t', 'f_cl_h', 'f_cl_vh', 'f_cl_th', 'f_cl_2'], guided: ['f_g_cl'], lab: ['f_caida'],
+      lenses: [
+        {
+          id: 'cl-formulas', kind: 'paso', title: 'Las fórmulas y cuándo usar cada una',
+          html: `<p>En caída libre siempre: <b>vi = 0</b> (se deja caer) y <b>a = g = 9.81 m/s²</b>. Elige la fórmula por lo que te dan:</p>
+<table class="tbl"><tr><th>Te dan</th><th>Buscas</th><th>Fórmula</th></tr>
+<tr><td>t</td><td>v</td><td class="mono">v = g · t</td></tr><tr><td>v</td><td>t</td><td class="mono">t = ${fr('v', 'g')}</td></tr>
+<tr><td>t</td><td>h</td><td class="mono">h = ${fr('g · t²', '2')}</td></tr><tr><td>h</td><td>v</td><td class="mono">v = √(2 · g · h)</td></tr>
+<tr><td>h</td><td>t</td><td class="mono">t = √(${fr('2 · h', 'g')})</td></tr></table>
+<p><b>Cuidado con el orden</b> en h = g · t² ÷ 2: primero t × t, luego × 9.81, al final ÷ 2. Y en v = √(2gh): primero todo lo de adentro, al final la raíz.</p>`
+        },
+        {
+          id: 'cl-visual', kind: 'visual', title: 'Cada segundo cae más',
+          html: `<div class="two"><div>${dropSVG()}</div><div><p>Una piedra que se suelta, segundo a segundo:</p>
+<table class="tbl c"><tr><th>t (s)</th><th>v (m/s)</th><th>h caída (m)</th></tr><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>1</td><td>9.81</td><td>4.91</td></tr><tr><td>2</td><td>19.62</td><td>19.62</td></tr><tr><td>3</td><td>29.43</td><td>44.15</td></tr></table></div></div>
+<p>La velocidad sube <b>lo mismo</b> cada segundo (9.81 m/s), pero la distancia de cada segundo es <b>cada vez mayor</b>. Por eso la altura lleva t al cuadrado.</p>
+<p><a href="#/lab/f_caida" class="btn ghost sm">Soltar la piedra</a></p>`
+        },
+        {
+          id: 'cl-historia', kind: 'historia', title: 'La piña, el puente y la mesa',
+          html: `<p>Los problemas del cuaderno, vistos como historias:</p>
+<ul><li><b>La piña</b> tarda 2 s en caer del pino. Altura: h = (9.81)(2)² ÷ 2 = (9.81)(4) ÷ 2 = <b>19.62 m</b>.</li>
+<li><b>La roca del puente</b> llega a 29.4 m/s. Tiempo: t = 29.4 ÷ 9.81 = 2.997 ≈ <b>3.00 s</b>. Altura: (9.81)(2.997)² ÷ 2 = <b>44.06 m</b>.</li>
+<li><b>El objeto de la mesa</b> cae 4 ft = 1.22 m. Velocidad: √(2 × 9.81 × 1.22) = <b>4.89 m/s</b>.</li></ul>
+<p>Sin aire, una pluma y un martillo caen igual. En la Luna lo comprobó un astronauta: llegaron juntos al suelo.</p>`
+        },
+        {
+          id: 'cl-patron', kind: 'patron', title: 'El doble de tiempo, cuatro veces la altura',
+          html: `<table class="tbl c"><tr><th>Tiempo</th><th>Altura</th></tr><tr><td>1 s</td><td>4.9 m</td></tr><tr><td>2 s</td><td>19.6 m</td></tr><tr><td>3 s</td><td>44.1 m</td></tr><tr><td>4 s</td><td>?</td></tr></table>
+<details class="sol"><summary>Ver el patrón</summary><p>Si el tiempo se duplica (1 → 2 s), la altura se <b>multiplica por 4</b> (4.9 → 19.6). Si se triplica, por 9. A los 4 s: 4.9 × 16 = <b>78.5 m</b>.</p><p>Así se ve que el tiempo va <b>al cuadrado</b>. Si olvidas el cuadrado, la altura te sale demasiado chica.</p></details>`
+        }
+      ],
+      videos: [
+        S('Caída libre', 'Caída libre, ejercicios resueltos', 'Matemáticas profe Alex', yt('Matemáticas profe Alex caída libre ejercicios')),
+        S('Caída libre', 'Caída libre', 'Khan Academy Español', ka('caída libre')),
+        S('Altura', 'Calcular la altura de caída con el tiempo', 'YouTube', yt('caída libre calcular altura h = g t² / 2 secundaria')),
+        S('Velocidad', 'Velocidad final de caída con la altura', 'YouTube', yt('caída libre velocidad final raíz de 2gh ejercicio'))
+      ]
+    },
+    {
+      id: 'f_leyes', kind: 'fund', title: 'Leyes de Newton, masa y peso',
+      summary: 'Primera ley (inercia), qué dice la segunda, masa contra peso y magnitudes escalares y vectoriales.',
+      prereq: [], subs: ['f_nw_conc', 'f_escvec'], lab: [],
+      lenses: [
+        {
+          id: 'ley-primera', kind: 'historia', title: 'La primera ley: la inercia',
+          html: `<p><b>Todo cuerpo sigue en reposo o moviéndose en línea recta a velocidad constante, hasta que una fuerza cambia ese estado.</b></p>
+<ul><li>Un balón quieto en la cancha no se mueve solo: alguien tiene que patearlo.</li>
+<li>Cuando el camión frena de golpe, tu cuerpo <b>sigue</b> hacia adelante: por eso existen los cinturones.</li>
+<li>Un balón que rueda se detiene porque el pasto lo frena (fricción). Sin fricción, seguiría rodando.</li></ul>
+<p>Esa “resistencia a cambiar” se llama <b>inercia</b>, y es mayor cuanto más masa tiene el cuerpo.</p>`
+        },
+        {
+          id: 'ley-segunda', kind: 'paso', title: 'Qué dice la segunda ley',
+          html: `<p><b>La aceleración de un cuerpo es directamente proporcional a la fuerza que recibe e inversamente proporcional a su masa.</b></p>
+<ul><li><b>Directamente proporcional</b> a la fuerza: doble fuerza → doble aceleración.</li><li><b>Inversamente proporcional</b> a la masa: doble masa → mitad de aceleración.</li></ul>
+<p class="mono">a = ${fr('F', 'm')}  →  F = m · a</p>
+<p>Unidades: F en <b>newtons (N)</b>, m en <b>kg</b>, a en <b>m/s²</b>. 1 N = 1 kg · m/s².</p>`
+        },
+        {
+          id: 'ley-peso', kind: 'patron', title: 'Masa y peso',
+          html: `<table class="tbl"><tr><th></th><th>Masa</th><th>Peso</th></tr><tr><td>¿Qué es?</td><td>Cuánta materia tiene</td><td>La fuerza con que la Tierra lo jala</td></tr><tr><td>Unidad</td><td>kg</td><td>N</td></tr><tr><td>¿Cambia en la Luna?</td><td>No</td><td>Sí (la Luna jala menos)</td></tr><tr><td>Fórmula</td><td>—</td><td class="mono">w = m · g</td></tr></table>
+<p>Una persona de 50 kg tiene 50 kg en la Tierra y en la Luna. Pero pesa 490.5 N en la Tierra y solo unos 81 N en la Luna.</p>`
+        },
+        {
+          id: 'ley-vector', kind: 'visual', title: 'Escalares y vectores',
+          html: `<p>Un <b>escalar</b> se dice con un número y su unidad. Un <b>vector</b> además necesita <b>dirección y sentido</b>: se dibuja como flecha.</p>
+<table class="tbl"><tr><th>Escalares</th><th>Vectores</th></tr><tr><td>masa, tiempo, temperatura</td><td>fuerza, peso</td></tr><tr><td>distancia</td><td>desplazamiento</td></tr><tr><td>rapidez</td><td>velocidad, aceleración</td></tr></table>
+<p><b>Distancia o desplazamiento:</b> si das una vuelta completa a la cancha, recorriste 400 m de <b>distancia</b>, pero tu <b>desplazamiento</b> es 0, porque terminaste donde empezaste.</p>
+<p><b>Rapidez o velocidad:</b> “60 km/h” es rapidez; “60 km/h hacia Tijuana” es velocidad.</p>`
+        }
+      ],
+      videos: [
+        S('Primera ley', 'Primera ley de Newton (inercia)', 'Khan Academy Español', ka('primera ley de Newton')),
+        S('Escalares y vectores', 'Magnitudes escalares y vectoriales', 'YouTube', yt('magnitudes escalares y vectoriales secundaria')),
+        S('Distancia', 'Distancia y desplazamiento', 'YouTube', yt('diferencia entre distancia y desplazamiento rapidez y velocidad'))
+      ]
+    },
+    {
+      id: 'f_redondeo', kind: 'fund', title: 'Redondear al final',
+      summary: 'Redondear bien (no recortar) y solo al final de la cuenta.',
+      prereq: [], subs: ['f_round'], lab: [],
+      lenses: [
+        {
+          id: 'red-regla', kind: 'paso', title: 'Redondear no es recortar',
+          html: `<p>Para dejar un número con dos decimales, mira la <b>tercera</b> cifra decimal:</p>
+<ul><li>Si es <b>5 o más</b>, la segunda <b>sube</b> uno: 2.997 → <b>3.00</b> · 4.876 → <b>4.88</b></li><li>Si es <b>menos de 5</b>, la segunda se queda igual: 2.994 → <b>2.99</b></li></ul>
+<p><b>Recortar</b> es borrar las cifras sin mirar: 2.997 → 2.99. Eso <b>no</b> es redondear y te aleja del resultado.</p>`
+        },
+        {
+          id: 'red-final', kind: 'historia', title: 'Por qué redondear solo al final',
+          html: `<p>En la roca del puente, t = 29.4 ÷ 9.81 = 2.99694…</p>
+<table class="tbl"><tr><th>Si usas t =</th><th>h = 9.81 · t² ÷ 2</th></tr><tr><td>2.99694 (todos los decimales)</td><td><b>44.06 m</b></td></tr><tr><td>3.00 (bien redondeado)</td><td>44.15 m</td></tr><tr><td>2.99 (recortado)</td><td>43.85 m</td></tr></table>
+<p>Cada vez que redondeas en medio, el error <b>crece</b> en los pasos siguientes (aquí, porque t va al cuadrado). Escribe en el cuaderno el valor redondeado si quieres, pero en la calculadora usa el número completo.</p>`
+        }
+      ],
+      videos: [ S('Redondeo', 'Redondeo de decimales', 'YouTube', yt('redondeo de números decimales a dos cifras')) ]
+    },
+
+    /* ================= DEL PERIODO ANTERIOR ================= */
+    {
+      id: 'f_ondas', kind: 'repaso', title: 'Ondas y sonido',
       summary: 'Tipos de ondas, sus partes, frecuencia y periodo, velocidad del sonido.',
       prereq: [], subs: ['f_ond_conc', 'f_ond_tf', 'f_ond_snd'], lab: [],
       lenses: [
@@ -309,9 +477,12 @@
   ];
 
   const PLAN = [
-    { day: 'Martes (tarde)', items: [{ t: 'Diagnóstico corto de física', href: '#/diagnostico', key: 'diag' }, { t: 'Factor unitario: explicaciones', href: '#/tema/f_conv', key: 'lens:f_conv' }, { t: 'Practicar factor unitario', href: '#/practica/f_conv', key: 'prac:f_conv' }] },
-    { day: 'Miércoles', items: [{ t: 'Despejar fórmulas', href: '#/tema/f_despeje', key: 'lens:f_despeje' }, { t: 'Practicar velocidad', href: '#/practica/f_vel', key: 'prac:f_vel' }, { t: 'Aceleración: explicaciones', href: '#/tema/f_acel', key: 'lens:f_acel' }, { t: 'Practicar aceleración', href: '#/practica/f_acel', key: 'prac:f_acel' }, { t: 'Simulacro de examen', href: '#/simulacro', key: 'sim' }] }
+    { day: 'Sesión 1', items: [{ t: 'Diagnóstico corto', href: '#/diagnostico', key: 'diag' }, { t: 'Leyes de Newton: explicaciones', href: '#/tema/f_leyes', key: 'lens:f_leyes' }, { t: 'Segunda ley: explicaciones', href: '#/tema/f_newton', key: 'lens:f_newton' }, { t: 'Practicar la segunda ley', href: '#/practica/f_newton', key: 'prac:f_newton' }] },
+    { day: 'Sesión 2', items: [{ t: 'Problemas en dos pasos, paso a paso', href: '#/guiado/f_newton', key: 'guia:f_newton' }, { t: 'Redondear al final', href: '#/tema/f_redondeo', key: 'lens:f_redondeo' }, { t: 'Detective de errores', href: '#/detective', key: 'det' }] },
+    { day: 'Sesión 3', items: [{ t: 'Caída libre: explicaciones', href: '#/tema/f_caida', key: 'lens:f_caida' }, { t: 'Caída libre, paso a paso', href: '#/guiado/f_caida', key: 'guia:f_caida' }, { t: 'Practicar caída libre', href: '#/practica/f_caida', key: 'prac:f_caida' }] },
+    { day: 'Sesión 4', items: [{ t: 'Repaso de mis errores', href: '#/practica/errores', key: 'rep' }, { t: 'Simulacro de examen', href: '#/simulacro', key: 'sim' }] }
   ];
+
 
   Object.assign(Content.LENS_SUBS, {
     'r3-sentido': ['f_r3'], 'r3-cruz': ['f_r3'], 'r3-historia': ['f_r3'], 'r3-tabla': ['f_r3'], 'r3-tiempo': ['f_hmin'],
@@ -319,7 +490,11 @@
     'fu-cancel': ['f_fu'], 'fu-pasos': ['f_fu'], 'fu-historia': ['f_fu'], 'fu-patron': ['f_fu'], 'fu-sentido': ['f_fu', 'f_t'],
     'vel-pasos': ['f_t', 'f_v', 'f_d'], 'vel-historia': ['f_t', 'f_v', 'f_d'], 'vel-visual': ['f_d'], 'vel-patron': ['f_t', 'f_d'], 'vel-sonido': ['f_ond_snd'],
     'ac-pasos': ['f_a', 'f_vf', 'f_ta'], 'ac-historia': ['f_vf'], 'ac-visual': ['f_vf', 'f_a'], 'ac-patron': ['f_vf', 'f_a'],
-    'on-partes': ['f_ond_conc'], 'on-tipos': ['f_ond_conc'], 'on-ft': ['f_ond_tf'], 'on-historia': ['f_ond_snd', 'f_ond_tf']
+    'on-partes': ['f_ond_conc'], 'on-tipos': ['f_ond_conc'], 'on-ft': ['f_ond_tf'], 'on-historia': ['f_ond_snd', 'f_ond_tf'],
+    'nw-tri': ['f_nw_f', 'f_nw_m', 'f_nw_a', 'f_desp_nw'], 'nw-historia': ['f_nw_f', 'f_nw_m'], 'nw-dos': ['f_nw_2'], 'nw-lb': ['f_nw_m', 'f_nw_f'], 'nw-patron': ['f_nw_a', 'f_nw_conc'], 'nw-peso': ['f_peso'],
+    'cl-formulas': ['f_desp_cl', 'f_cl_h', 'f_cl_vh'], 'cl-visual': ['f_cl_v', 'f_cl_h'], 'cl-historia': ['f_cl_2', 'f_cl_h', 'f_cl_vh'], 'cl-patron': ['f_cl_h'],
+    'ley-primera': ['f_nw_conc'], 'ley-segunda': ['f_nw_conc'], 'ley-peso': ['f_peso', 'f_nw_conc'], 'ley-vector': ['f_escvec'],
+    'red-regla': ['f_round'], 'red-final': ['f_round', 'f_cl_2']
   });
   Object.assign(Content.ERR_RECS, {
     F_DIR: 'Regla de tres: antes de calcular, que decida en voz alta si el resultado debe crecer o achicarse; escribirlo con una flecha ↑ o ↓.',
@@ -337,14 +512,28 @@
     F_DV: 'Identificar si el móvil parte del reposo; si no, la vi entra en la cuenta.',
     F_SIGN: 'En problemas de frenado, escribir la aceleración con su signo negativo desde los datos.',
     F_DATA: 'Leer la unidad de cada número para clasificarlo (m/s² = a; m/s = velocidad) antes de escribir los datos.',
-    F_TF: 'Relacionar frecuencia y periodo con una tabla (1 Hz → 1 s, 2 Hz → 0.5 s).'
+    F_TF: 'Relacionar frecuencia y periodo con una tabla (1 Hz → 1 s, 2 Hz → 0.5 s).',
+    F_NW_DIV: 'Usar el triángulo F · m · a y comprobar con números fáciles (10 kg × 2 m/s² = 20 N).',
+    F_NW_DESP: 'Despejar m y a tapando en el triángulo; decir en voz alta “la fuerza va arriba”.',
+    F_LB: 'Antes de convertir, decidir si en libras el número debe crecer (kg → lb) o achicarse (lb → kg).',
+    F_NW_A: 'En problemas con velocidades y tiempo, escribir “Paso 1: a” y “Paso 2: F” antes de empezar.',
+    F_MW: 'Separar masa (kg) y peso (N) con la tabla de la explicación “Masa y peso”.',
+    F_T2: 'Escribir t² como t × t antes de sustituir, y hacer primero esa cuenta.',
+    F_HALF: 'Revisar al final de h = g·t²/2 que se haya dividido entre 2.',
+    F_SQRT: 'Escribir la raíz en grande y no quitarla hasta el último paso.',
+    F_CL2: 'Repasar la tabla de fórmulas de caída libre; el 2 va dentro de la raíz.',
+    F_CL_DESP: 'Despejar v = g·t con el triángulo (v arriba; g y t abajo).',
+    F_TRUNC: 'Practicar redondeo (mirar la tercera cifra) y usar en la calculadora el número completo.',
+    F_NWC: 'Repasar con ejemplos cotidianos qué dice cada ley (cinturón de seguridad, carrito del súper).',
+    F_ESCVEC: 'Clasificar magnitudes preguntando “¿hacia dónde?”: si la pregunta tiene sentido, es vector.'
   });
 
   global.Brujula.subject('fis', {
     name: 'Física', short: 'Física', grade: '2.º de secundaria',
-    summary: 'Factor unitario, velocidad, distancia, tiempo y aceleración.',
-    exam: { date: '2026-11-05', label: 'Examen de Física' },
-    examTopics: ['f_conv', 'f_vel', 'f_acel'],
+    summary: 'Segunda ley de Newton y caída libre.',
+    exam: { date: null, label: 'Parcial de Física', when: 'fecha por confirmar (antes o al regresar de vacaciones)' },
+    examTopics: ['f_newton', 'f_caida'],
+    planTitle: 'Plan para el parcial', periodStart: '2026-11-26',
     plan: PLAN
   });
   global.Brujula.addTopics('fis', TOPICS);

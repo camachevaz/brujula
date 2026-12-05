@@ -100,5 +100,65 @@
     }
   };
 
+
+  /* ---------- Carrito: segunda ley ---------- */
+  LAB.f_carrito = {
+    title: 'Empuja el carrito', topic: 'f_newton',
+    desc: 'Cambia la fuerza y la masa del carrito. Mira cómo cambia la aceleración y qué tan lejos llega en 3 segundos.',
+    mount(el) {
+      const st = { F: 20, m: 10 };
+      el.innerHTML = `<div class="lab-ctrl">${stepper('F', 'Fuerza', st.F, 'N')}${stepper('m', 'Masa', st.m, 'kg')}</div>
+        <div class="cart-track"><svg viewBox="0 0 380 110" id="cSvg" role="img" aria-label="carrito"></svg></div>
+        <p class="big-expr mono" id="cF"></p><p class="lab-note" id="cN"></p>
+        <div class="scroll"><table class="tbl c" id="cT"></table></div>`;
+      function draw() {
+        const a = st.F / st.m; const d3 = a * 9 / 2; const X = 40 + 300 * d3 / (d3 + 25);
+        const box = 16 + Math.min(40, st.m * 0.8);
+        el.querySelector('#cSvg').innerHTML = `<line x1="10" y1="92" x2="370" y2="92" class="pt-line"/>
+          <g transform="translate(${X - box / 2},${88 - box})"><rect width="${box}" height="${box}" rx="4" class="cart-b"/><circle cx="${box * 0.25}" cy="${box + 2}" r="4" class="w-pt"/><circle cx="${box * 0.75}" cy="${box + 2}" r="4" class="w-pt"/></g>
+          <line x1="${X - box / 2 - 6 - Math.min(80, st.F)}" y1="${88 - box / 2}" x2="${X - box / 2 - 6}" y2="${88 - box / 2}" class="w-ar"/>
+          <text x="${Math.max(10, X - box / 2 - 6 - Math.min(80, st.F))}" y="${80 - box}" class="pl">${fmt(st.F)} N</text><text x="20" y="18" class="pl">Distancia en 3 s: ${show(d3)} m</text>`;
+        el.querySelector('#cF').innerHTML = `a = ${frac('F', 'm')} = ${frac(fmt(st.F) + ' N', fmt(st.m) + ' kg')} = <b>${show(a)} m/s²</b>`;
+        el.querySelector('#cN').innerHTML = `Prueba: duplica la fuerza y la aceleración se duplica. Duplica la masa y la aceleración baja a la mitad. En libras, este carrito tiene ${show(st.m / 0.454)} lb.`;
+        el.querySelector('#cT').innerHTML = `<tr><th>Fuerza</th><th>${fmt(st.F / 2)} N</th><th>${fmt(st.F)} N</th><th>${fmt(st.F * 2)} N</th></tr><tr><td>a con ${fmt(st.m)} kg</td><td>${show(st.F / 2 / st.m)}</td><td>${show(a)}</td><td>${show(st.F * 2 / st.m)}</td></tr><tr><td>a con ${fmt(st.m * 2)} kg</td><td>${show(st.F / 4 / st.m)}</td><td>${show(a / 2)}</td><td>${show(st.F / st.m)}</td></tr>`;
+      }
+      bindSteppers(el, st, { F: [5, 200], m: [1, 50] }, { F: 5, m: 1 }, draw); draw();
+    }
+  };
+
+  /* ---------- Caída libre: soltar la piedra ---------- */
+  LAB.f_caida = {
+    title: 'Suelta la piedra', topic: 'f_caida',
+    desc: 'Elige cuántos segundos cae la piedra. Mira su posición cada medio segundo, su velocidad y la altura que recorre.',
+    mount(el) {
+      const st = { T: 3 };
+      el.innerHTML = `<div class="lab-ctrl">${stepper('T', 'Tiempo de caída', st.T, 's')}</div><div class="row wrap gap"><button type="button" class="btn sm" id="dGo">Soltar</button></div>
+        <div class="two"><div class="drop-lab"><svg viewBox="0 0 200 260" id="dSvg" role="img" aria-label="piedra cayendo"></svg></div><div class="scroll"><table class="tbl c" id="dT"></table></div></div>
+        <p class="lab-note" id="dN"></p>`;
+      let anim = null;
+      function frame(tt) {
+        const H = 9.81 * st.T * st.T / 2; const Y = (h) => 14 + (h / Math.max(H, 1)) * 230;
+        let g = `<line x1="60" y1="10" x2="60" y2="248" class="w-eq"/><line x1="20" y1="248" x2="140" y2="248" class="pt-line"/>`;
+        let lastY = -99;
+        for (let t = 0; t <= st.T + 1e-9; t += 0.5) { const h = 9.81 * t * t / 2; const y = Y(h); g += `<circle cx="60" cy="${y}" r="3" style="fill:var(--pos)"/>`; if (y - lastY >= 13) { g += `<text x="72" y="${y + 4}" class="pl">${fmt(t)} s · ${show(h)} m</text>`; lastY = y; } }
+        if (tt !== null) g += `<circle cx="60" cy="${Y(9.81 * tt * tt / 2)}" r="8" style="fill:var(--neg)"/>`;
+        el.querySelector('#dSvg').innerHTML = g;
+      }
+      function draw() {
+        const rows = []; for (let t = 0; t <= st.T + 1e-9; t += 0.5) rows.push(t);
+        el.querySelector('#dT').innerHTML = `<tr><th>t (s)</th><th>v (m/s)</th><th>h (m)</th></tr>` + rows.map((t) => `<tr><td>${fmt(t)}</td><td>${show(9.81 * t)}</td><td>${show(9.81 * t * t / 2)}</td></tr>`).join('');
+        const H = 9.81 * st.T * st.T / 2, V = 9.81 * st.T;
+        el.querySelector('#dN').innerHTML = `En ${fmt(st.T)} s cae <b>${show(H)} m</b> (h = 9.81 · t² ÷ 2) y llega a <b>${show(V)} m/s</b> (v = g · t). Comprueba: √(2 × 9.81 × ${show(H)}) = ${show(Math.sqrt(2 * 9.81 * H))} m/s.`;
+        frame(st.T);
+      }
+      el.querySelector('#dGo').addEventListener('click', () => {
+        if (anim) cancelAnimationFrame(anim); const t0 = performance.now();
+        const step = (now) => { const tt = Math.min(st.T, (now - t0) / 1000); frame(tt); if (tt < st.T) anim = requestAnimationFrame(step); };
+        anim = requestAnimationFrame(step);
+      });
+      bindSteppers(el, st, { T: [0.5, 6] }, { T: 0.5 }, draw); draw();
+    }
+  };
+
   global.Brujula.addLabs('fis', LAB);
 })(window);

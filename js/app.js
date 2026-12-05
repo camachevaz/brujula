@@ -60,7 +60,8 @@
     return Object.assign({}, d, { attempts, ratings, days, sims: d.sims.filter((s) => simSubj(s) === sid), diag: (d.diagBy || {})[sid] || null });
   }
   function examLine(s) {
-    if (!s || !s.exam || !s.exam.date) return '';
+    if (!s || !s.exam) return '';
+    if (!s.exam.date) return s.exam.when ? `<p class="exam-line"><b>${s.exam.label}:</b> ${s.exam.when}</p>` : '';
     const [y, m, dd] = s.exam.date.split('-').map(Number); const ex = new Date(y, m - 1, dd); const now = new Date(); now.setHours(0, 0, 0, 0);
     const days = Math.round((ex - now) / 864e5); if (days < 0) return '';
     const when = ex.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -135,7 +136,7 @@
   window.addEventListener('hashchange', render);
 
   /* Si algo falla, mostrarlo en pantalla en lugar de dejarla en blanco */
-  const VERSION = '3.2.1';
+  const VERSION = '3.3.0';
   function showError(err, where) {
     try { console.error(err); } catch (e) { }
     const main = $('#main'); if (!main) return;
@@ -151,7 +152,9 @@
 
   /* ================= INICIO ================= */
   function planStatus(key) {
-    const d = view();
+    // Solo cuenta lo hecho desde que empezó el periodo actual de la asignatura
+    const S0 = SUBJ(); const since = S0.periodStart ? new Date(S0.periodStart + 'T00:00:00').getTime() : 0;
+    const v = view(); const d = Object.assign({}, v, { attempts: v.attempts.filter((a) => a.t >= since), sims: v.sims.filter((x) => x.t >= since), diag: v.diag && v.diag.t >= since ? v.diag : null });
     if (key === 'diag') return !!d.diag;
     if (key === 'sim') return d.sims.length > 0;
     if (key === 'det') return d.attempts.filter((a) => a.mode === 'detective').length >= 6;
@@ -159,6 +162,7 @@
     const [k, topic] = key.split(':');
     if (k === 'lens') return Object.values(d.ratings).some((r) => r.topic === topic) || Object.keys(d.views).some((id) => (Content.lens(id) || {}).topic === topic);
     if (k === 'prac') return d.attempts.filter((a) => a.topic === topic && a.mode === 'practica').length >= 8;
+    if (k === 'guia') return d.attempts.filter((a) => a.topic === topic && a.mode === 'guiado').length >= 3;
     return false;
   }
   route(/^\/$/, (el) => {
@@ -179,6 +183,7 @@
       <section><h2>Temas del examen</h2><div class="grid">${topics().filter((t) => t.kind === 'tema').map(topicCard).join('')}</div></section>
       <section><h2>Bases que conviene tener firmes</h2><div class="grid">${topics().filter((t) => t.kind === 'fund').map(topicCard).join('')}</div></section>
       ${extra.length ? `<section><h2>También en tu libro</h2><div class="grid">${extra.map(topicCard).join('')}</div></section>` : ''}
+      ${prevSec(topicCard, true)}
       <section class="stats card"><div><b>${d.days.length}</b><span>día${d.days.length === 1 ? '' : 's'} de práctica</span></div><div><b>${d.attempts.length}</b><span>ejercicios</span></div><div><b>${Object.keys(d.ratings).length}</b><span>explicaciones valoradas</span></div></section>`;
     const sesBtns = $$('[data-ses]', el);
     const upd = () => sesBtns.forEach((b) => b.classList.toggle('on', b.dataset.ses === Store.d.settings.ses));
@@ -189,6 +194,12 @@
     if ($('#addNew', el)) $('#addNew', el).addEventListener('click', () => { all.settings.subjects = [...new Set(enabled().concat(unseen.map((x) => x.id)))]; markSeen(); Store.save(); toast('Asignatura agregada. Cámbiala arriba.'); render(); });
     if ($('#hideNew', el)) $('#hideNew', el).addEventListener('click', () => { markSeen(); Store.save(); render(); });
   });
+  // Temas del periodo anterior: se conservan para repasar, plegados para no distraer
+  function prevSec(card, home) {
+    const prev = topics().filter((t) => t.kind === 'repaso'); if (!prev.length) return '';
+    return `<details class="prevsec"${home ? '' : ' open'}><summary><h2>Del periodo anterior</h2></summary><div class="grid">${prev.map(card).join('')}</div></details>`;
+  }
+  const guidedTopics = () => topics().filter((t) => t.guided && t.guided.length);
   function topicCard(t) {
     return `<a class="card topic" href="#/tema/${t.id}"><div class="row"><h3>${t.title}</h3>${dots(t.id)}</div><p class="muted">${t.summary}</p><div class="kinds">${[...new Set(t.lenses.map((l) => l.kind))].map(kindTag).join('')}${t.videos.length ? kindTag('video') : ''}</div></a>`;
   }
@@ -199,7 +210,8 @@
     el.innerHTML = `<h1>Temas</h1><p class="subj-name">${SUBJ().name}</p><p class="muted">Cada tema tiene varias explicaciones distintas. Valora cada una: así sabremos qué forma de explicar te funciona mejor.</p>
       <h2>Temas del examen</h2><div class="grid">${topics().filter((t) => t.kind === 'tema').map(topicCard).join('')}</div>
       <h2>Bases</h2><div class="grid">${topics().filter((t) => t.kind === 'fund').map(topicCard).join('')}</div>
-      ${extra.length ? `<h2>También en tu libro</h2><div class="grid">${extra.map(topicCard).join('')}</div>` : ''}`;
+      ${extra.length ? `<h2>También en tu libro</h2><div class="grid">${extra.map(topicCard).join('')}</div>` : ''}
+      ${prevSec(topicCard)}`;
   });
   function videoGroups(t) {
     const groups = []; t.videos.forEach((v) => { let g = groups.find((x) => x.st === (v.st || 'Videos')); if (!g) { g = { st: v.st || 'Videos', vs: [] }; groups.push(g); } g.vs.push(v); });
@@ -213,7 +225,7 @@
     setSubject(t.subject);
     const pre = t.prereq.map((p) => Content.byId(p)).filter(Boolean);
     el.innerHTML = `<a class="back" href="#/temas">← Temas</a><h1>${t.title}</h1><p class="muted">${t.summary}</p>
-      <div class="row wrap gap">${dots(t.id)}<a class="btn" href="#/practica/${t.id}">Practicar</a>${t.lab.map((l) => `<a class="btn ghost" href="#/lab/${l}">${LAB[l].title}</a>`).join('')}</div>
+      <div class="row wrap gap">${dots(t.id)}<a class="btn" href="#/practica/${t.id}">Practicar</a>${t.guided && t.guided.length ? `<a class="btn ghost" href="#/guiado/${t.id}">Paso a paso</a>` : ''}${t.lab.map((l) => `<a class="btn ghost" href="#/lab/${l}">${LAB[l].title}</a>`).join('')}</div>
       ${pre.length ? `<div class="banner info"><div>Si algo de aquí se complica, puede venir de una base: ${pre.map((p) => `<a href="#/tema/${p.id}">${p.title}</a>`).join(' · ')}</div></div>` : ''}
       <h2>Explicaciones</h2><p class="muted small">Abre las que quieras, en el orden que quieras. Al final de cada una, dinos si te ayudó.</p>
       <div class="lenses">${t.lenses.map((l) => `<details class="lens card" id="lens-${l.id}" data-lid="${l.id}"${l.id === focusLens ? ' open' : ''}><summary>${kindTag(l.kind)}<span class="lt-title">${l.title}</span>${Store.d.ratings[l.id] ? '<span class="rated">valorada</span>' : ''}</summary><div class="lens-body">${l.html}${tryBoxHTML(l, t.id)}${ratingBar(l.id, { kind: l.kind, topic: t.id, title: l.title })}</div></details>`).join('')}</div>
@@ -232,6 +244,7 @@
     if (it.type === 'nc') return `<div class="answer ncans"><input class="ans" id="in-c" inputmode="decimal" autocomplete="off" aria-label="coeficiente" placeholder="coeficiente"><span> × 10</span><span class="expin"><input class="sup-in" id="in-e" inputmode="decimal" autocomplete="off" aria-label="exponente">${pm('in-e')}</span></div>`;
     if (it.type === 'mc') return `<div class="mc">${it.options.map((o, i) => `<button type="button" class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
     // Oración con huecos para escribir (idiomas): parts = ['She ', null, ' TV.'] — null es un hueco
+    if (it.type === 'steps') { STEPITEMS[it.id] = it; return `<div class="gsteps" data-sid="${it.id}">${it.steps.map((st, k) => `<div class="gstep${k ? ' hidden' : ''}" data-k="${k}"><p class="gs-h"><span class="gs-n">${k + 1}</span><b>${st.label}</b></p><div class="gs-q">${st.q}</div>${st.kind === 'num' ? `<div class="answer"><input class="ans gs-in" inputmode="decimal" autocomplete="off" aria-label="${esc(st.label)}" placeholder="Tu respuesta">${st.unit ? `<span class="unit">${st.unit}</span>` : ''}</div>` : `<div class="mc gs-mc">${st.options.map((o, i) => `<button type="button" class="opt" data-i="${i}">${o}</button>`).join('')}</div>`}<div class="row gap mt gs-act"><button type="button" class="btn sm gs-chk">Comprobar paso</button></div><div class="gs-fb"></div></div>`).join('')}<p class="gs-done hidden small muted">Terminaste todos los pasos. Toca <b>Revisar</b> para guardar el resultado.</p></div>`; }
     if (it.type === 'txt') { let k = 0; return `<p class="txt-sent" lang="en">${it.parts.map((p) => p === null ? `<input class="gapin" id="in-g${k}" data-g="${k++}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="en" aria-label="espacio ${k}" size="${it.size || 9}">` : p).join('')}</p>${it.hint ? `<p class="hint">${it.hint}</p>` : ''}`; }
     return '';
   }
@@ -241,18 +254,50 @@
     if (it.type === 'nc') return { c: $('#in-c', root).value, e: $('#in-e', root).value };
     if (it.type === 'mc') { const s = $('.opt.sel', root); return { choice: s ? Number(s.dataset.i) : null }; }
     if (it.type === 'txt') return { g: $$('.gapin', root).map((i) => i.value) };
+    if (it.type === 'steps') return { log: (STEPITEMS[it.id] && STEPITEMS[it.id]._log) || [] };
+  }
+  // Modo paso a paso: cada paso se revisa al momento; tras 2 intentos se muestra la respuesta y se sigue
+  const STEPITEMS = {};
+  function wireSteps(root) {
+    const box = $('.gsteps', root); if (!box) return; const it = STEPITEMS[box.dataset.sid]; if (!it) return;
+    it._log = [];
+    $$('.gstep', box).forEach((el) => {
+      const k = Number(el.dataset.k); const st = it.steps[k]; let tries = 0;
+      const btn = $('.gs-chk', el); const fb = $('.gs-fb', el);
+      const advance = () => {
+        $$('input,.opt,.gs-chk', el).forEach((x) => (x.disabled = true));
+        const nx = $(`.gstep[data-k="${k + 1}"]`, box);
+        if (nx) { nx.classList.remove('hidden'); const f = $('input,.opt', nx); if (f && window.matchMedia('(pointer:fine)').matches) f.focus(); nx.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+        else { $('.gs-done', box).classList.remove('hidden'); const c = $('#chk', root) || $('[data-chk]', root); if (c) { c.focus(); } }
+      };
+      const go = () => {
+        const inp = st.kind === 'num' ? { v: $('.gs-in', el).value } : { choice: $('.opt.sel', el) ? Number($('.opt.sel', el).dataset.i) : null };
+        const r = st.check(inp);
+        if (r.err === 'INVALID') { fb.innerHTML = `<div class="fb neutral">${st.kind === 'num' ? 'Escribe un número.' : 'Elige una opción.'}</div>`; return; }
+        tries++;
+        if (r.ok) { if (!it._log[k]) it._log[k] = { err: null }; el.classList.add('gs-ok'); fb.innerHTML = `<div class="fb good"><b>Bien</b>${r.note ? '<p>' + r.note + '</p>' : ''}${st.why ? '<p class="small">' + st.why + '</p>' : ''}</div>`; return advance(); }
+        if (!it._log[k]) it._log[k] = { err: r.err };
+        const E = Gen.ERR[r.err] || Gen.ERR.GENERIC;
+        if (tries >= 2) { el.classList.add('gs-shown'); fb.innerHTML = `<div class="fb bad"><b>${E.t}</b><p>${E.m}</p></div><div class="fb neutral"><b>Respuesta:</b> <span class="mono">${st.answerText}</span>${st.why ? '<p class="small">' + st.why + '</p>' : ''}</div>`; return advance(); }
+        fb.innerHTML = `<div class="fb bad"><b>${E.t}</b><p>${E.m}</p><p class="small">Inténtalo otra vez.</p></div>`;
+      };
+      btn.addEventListener('click', go);
+      $$('.opt', el).forEach((b) => b.addEventListener('click', () => { $$('.opt', el).forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); }));
+      const inEl = $('.gs-in', el); if (inEl) inEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); go(); } });
+    });
   }
   // Oración completa con lo que escribió, para el registro
   const txtFilled = (it, g) => { let k = 0; return strip(it.parts.map((p) => p === null ? '[' + (g[k++] || '') + ']' : p).join('')); };
-  const inputText = (it, inp) => it.type === 'txt' ? txtFilled(it, inp.g) : it.type === 'num' ? inp.v : it.type === 'exp' ? it.fields.map((l, i) => l + '^' + inp.e[i]).join(' ') : it.type === 'nc' ? inp.c + ' × 10^' + inp.e : (inp.choice !== null ? strip(it.options[inp.choice]) : '');
+  const inputText = (it, inp) => it.type === 'steps' ? 'pasos: ' + it.steps.map((_, k) => { const x = (inp.log || [])[k]; return !x ? '·' : x.err ? '✗' : '✓'; }).join('') : it.type === 'txt' ? txtFilled(it, inp.g) : it.type === 'num' ? inp.v : it.type === 'exp' ? it.fields.map((l, i) => l + '^' + inp.e[i]).join(' ') : it.type === 'nc' ? inp.c + ' × 10^' + inp.e : (inp.choice !== null ? strip(it.options[inp.choice]) : '');
   const qText = (it) => (strip(it.prompt) + (it.type === 'txt' ? ' ' + txtFilled(it, it.parts.map(() => '___')).replace(/\[___\]/g, '___') : '')).slice(0, 160);
   function wireInputs(root, onEnter) {
+    wireSteps(root);
     $$('.pm', root).forEach((b) => b.addEventListener('click', () => {
       const i = $('#' + b.dataset.target, root); const v = i.value.trim();
       i.value = v.startsWith('-') || v.startsWith('−') ? v.slice(1) : '−' + v; i.focus();
     }));
-    $$('.opt', root).forEach((b) => b.addEventListener('click', () => { $$('.opt', root).forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); }));
-    $$('input', root).forEach((i) => i.addEventListener('keydown', (e) => {
+    $$('.opt', root).filter((b) => !b.closest('.gsteps')).forEach((b) => b.addEventListener('click', () => { $$('.opt', root).filter((x) => !x.closest('.gsteps')).forEach((x) => x.classList.remove('sel')); b.classList.add('sel'); }));
+    $$('input', root).filter((i) => !i.closest('.gsteps')).forEach((i) => i.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter') return; e.preventDefault();
       // En oraciones con varios huecos, Enter pasa al siguiente hueco vacío
       if (i.classList.contains('gapin')) { const nx = $$('.gapin', root).find((g) => g !== i && !g.value.trim()); if (nx) { nx.focus(); return; } }
@@ -285,7 +330,9 @@
       <h2>Temas del examen</h2><div class="grid">${topics().filter((t) => t.kind === 'tema').map(pracCard).join('')}</div>
       <h2>Bases</h2><div class="grid">${topics().filter((t) => t.kind === 'fund').map(pracCard).join('')}</div>
       ${extra.length ? `<h2>También en tu libro</h2><div class="grid">${extra.map(pracCard).join('')}</div>` : ''}
+      ${prevSec(pracCard)}
       <h2>Entrenamientos especiales</h2><div class="grid">
+        ${guidedTopics().length ? `<a class="card topic" href="#/guiado/${guidedTopics()[0].id}"><h3>Problemas paso a paso</h3><p class="muted small">El problema se resuelve por partes: datos, conversiones, fórmula y resultado. Cada paso se revisa al momento.</p></a>` : ''}
         <a class="card topic" href="#/practica/errores"><h3>Repaso de mis errores</h3><p class="muted small">Una ronda armada con lo que más te ha costado últimamente.</p></a>
         ${SUBJ().detective ? `<a class="card topic" href="#/detective"><h3>Detective de errores</h3><p class="muted small">Ejercicios ya resueltos con un paso equivocado. ¿Lo encuentras?</p></a>` : ''}
         <a class="card topic" href="#/diagnostico"><h3>Diagnóstico corto</h3><p class="muted small">${SUBJ().diag.length} ejercicios para saber por dónde empezar.</p></a>
@@ -296,7 +343,7 @@
     return `<a class="card topic" href="#/practica/${t.id}"><div class="row"><h3>${t.title}</h3>${dots(t.id)}</div><p class="muted small">${n} ejercicio${n === 1 ? '' : 's'} hechos</p></a>`;
   }
   function practiceSession(el, P) {
-    const S = { n: 0, ok: 0, streak: 0, best: 0, total: 8, marks: [] };
+    const S = { n: 0, ok: 0, streak: 0, best: 0, total: P.total || 8, marks: [] };
     el.innerHTML = `<a class="back" href="#/practica">← Práctica</a><h1>${P.title}</h1>${P.intro || ''}${P.chips || ''}
       <div class="progress"><div class="marks"></div><span class="streak"></span></div><div id="stage"></div>`;
     const stage = $('#stage', el);
@@ -306,7 +353,7 @@
       stage.innerHTML = `<div class="card item"><div class="prompt">${it.prompt}</div>${inputHTML(it)}<div class="row gap mt"><button type="button" class="btn" id="chk">Revisar</button><button type="button" class="btn ghost sm" id="skip">No sé</button></div><div id="fb"></div></div>`;
       const go = () => {
         const inp = readInput(stage, it); const r = it.check(inp);
-        if (r.err === 'INVALID') { $('#fb', stage).innerHTML = `<div class="fb neutral">${Gen.ERR.INVALID.m}</div>`; return; }
+        if (r.err === 'INVALID') { $('#fb', stage).innerHTML = `<div class="fb neutral">${it.type === 'steps' ? 'Primero termina todos los pasos.' : Gen.ERR.INVALID.m}</div>`; return; }
         finish(it, inp, r, t0);
       };
       $('#chk', stage).addEventListener('click', go);
@@ -332,7 +379,7 @@
     function summary() {
       const errs = Store.d.attempts.slice(-S.total).filter((a) => !a.ok && a.err && Gen.ERR[a.err]).map((a) => a.err);
       const uniq = [...new Set(errs)];
-      stage.innerHTML = `<div class="card"><h2>${S.ok} de ${S.total}</h2><p class="muted">${S.best >= 3 ? 'Mejor racha: ' + S.best + ' seguidas. ' : ''}${S.ok >= 7 ? 'Muy bien.' : S.ok >= 5 ? 'Vas bien; repasa lo de abajo.' : 'Vale la pena revisar las explicaciones de abajo antes de seguir.'}</p>
+      stage.innerHTML = `<div class="card"><h2>${S.ok} de ${S.total}</h2><p class="muted">${S.best >= 3 ? 'Mejor racha: ' + S.best + ' seguidas. ' : ''}${S.ok / S.total >= 0.85 ? 'Muy bien.' : S.ok / S.total >= 0.6 ? 'Vas bien; repasa lo de abajo.' : P.mode === 'guiado' ? 'Cuenta como correcto solo si todos los pasos salieron a la primera. Repite: cada vez cuesta menos.' : 'Vale la pena revisar las explicaciones de abajo antes de seguir.'}</p>
         ${uniq.length ? '<h3>Lo que más conviene repasar</h3><ul class="links">' + uniq.map((e) => { const E = Gen.ERR[e]; const L = E.lens && Content.lens(E.lens); return `<li><b>${E.t}</b>${L ? ` — <a href="#/tema/${L.topic}/${L.id}">${L.title}</a>` : ''}</li>`; }).join('') + '</ul>' : ''}
         <div class="row gap mt wrap"><button type="button" class="btn" id="again">Otra ronda</button>${P.explHref ? `<a class="btn ghost" href="${P.explHref}">Explicaciones</a>` : ''}</div></div>`;
       $('#again', stage).addEventListener('click', () => { S.n = 0; S.ok = 0; S.streak = 0; S.marks = []; $('.marks', el).innerHTML = ''; next(); });
@@ -357,6 +404,15 @@
     practiceSession(el, {
       title: 'Repaso de mis errores · ' + SUBJ().short, mode: 'repaso', pick: () => weightedPick(w), explHref: '#/temas',
       intro: `<p class="muted">${empty ? 'Todavía no hay errores registrados, así que esta ronda mezcla los tres temas.' : 'Esta ronda se arma con lo que más te ha costado últimamente: ' + top.join(' · ') + '.'}</p>`
+    });
+  });
+  route(/^\/guiado\/(\w+)$/, (el, topic) => {
+    const t = Content.byId(topic); if (!t || !t.guided) { el.innerHTML = '<p>No encontrado.</p>'; return; }
+    setSubject(t.subject); const gts = guidedTopics();
+    practiceSession(el, {
+      title: 'Paso a paso · ' + t.title, mode: 'guiado', total: 4, pick: () => Gen.pick(t.guided), explHref: '#/tema/' + topic,
+      intro: `<p class="muted">El problema se resuelve por partes, como en el cuaderno: datos, conversiones, fórmula y resultado. Cada paso se revisa al momento; si un paso no sale en dos intentos, te muestro la respuesta y sigues.</p>`,
+      chips: gts.length > 1 ? `<div class="chipsel" role="group" aria-label="tema">${gts.map((x) => `<a class="pill ${x.id === topic ? 'on' : ''}" href="#/guiado/${x.id}">${x.title}</a>`).join('')}</div>` : ''
     });
   });
   route(/^\/practica\/(\w+)(?:\/(\w+))?$/, (el, topic, only) => {
@@ -561,7 +617,7 @@
   /* ================= MÁS ================= */
   route(/^\/mas$/, (el) => {
     el.innerHTML = `<h1>Más</h1><div class="grid">
-      <a class="card topic" href="#/simulacro"><h3>Simulacro de examen</h3><p class="muted small">15 ejercicios con calificación sobre 10.</p></a>
+      <a class="card topic" href="#/simulacro"><h3>Simulacro de examen</h3><p class="muted small">${Object.values(SUBJ().sim).flat().length} ejercicios con calificación sobre 10.</p></a>
       <a class="card topic" href="#/diagnostico"><h3>Diagnóstico corto</h3><p class="muted small">Para saber por dónde empezar.</p></a>
       <button type="button" class="card topic as-link" id="openFocus"><h3>Enfoque y sonidos</h3><p class="muted small">Bloques de estudio con descanso y ruido de fondo (lluvia, olas…).</p></button>
       <a class="card topic" href="#/asignaturas"><h3>Mis asignaturas</h3><p class="muted small">Elige qué asignaturas aparecen en este dispositivo.</p></a>

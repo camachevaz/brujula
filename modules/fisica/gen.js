@@ -397,6 +397,346 @@
       check: numCheck(t, [{ v: d * med[1], err: 'F_DESP' }, { v: med[1] / d, err: 'F_DESP' }]) };
   }
 
+  /* =====================================================================
+     PERIODO 2 · SEGUNDA LEY DE NEWTON Y CAÍDA LIBRE
+     ===================================================================== */
+  const G = 9.81;
+  const trunc = (x, d) => { const f = Math.pow(10, d); return Math.trunc(x * f + 1e-9) / f; };
+  // Variantes con un error y con dos errores a la vez (código 'A+B', en orden alfabético)
+  function flagVariants(calc, codes) {
+    const names = Object.keys(codes); const out = [];
+    names.forEach((n) => out.push({ v: calc({ [n]: 1 }), err: codes[n] }));
+    for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+      const cs = [...new Set([codes[names[i]], codes[names[j]]])].sort();
+      out.push({ v: calc({ [names[i]]: 1, [names[j]]: 1 }), err: cs.join('+') });
+    }
+    return out.filter((x) => isFinite(x.v));
+  }
+  Object.assign(ERR, {
+    F_NW_DIV: { t: 'La fuerza es masa POR aceleración', m: 'F = m · a: masa y aceleración se <b>multiplican</b>. Si divides, el resultado sale mucho más chico. En el triángulo, F va arriba y m y a abajo, lado a lado.', lens: 'nw-tri' },
+    F_NW_DESP: { t: 'Despeje de F = m · a', m: 'Tapa en el triángulo lo que buscas: m = F ÷ a y a = F ÷ m. La fuerza siempre queda arriba, dividiendo.', lens: 'nw-tri' },
+    F_LB: { t: 'Conversión de kilogramos y libras', m: '1 lb = 0.454 kg. La libra es más chica que el kilogramo, así que en libras el número <b>crece</b>: kg ÷ 0.454 = lb. Al revés, lb × 0.454 = kg. La fórmula se usa siempre con kg.', lens: 'nw-lb' },
+    F_NW_A: { t: 'Primero va la aceleración', m: 'En F = m · a va la <b>aceleración</b> (m/s²), no la velocidad. Si el problema da velocidades y tiempo, primero calcula a = (vf − vi) ÷ t y después la fuerza.', lens: 'nw-dos' },
+    F_MW: { t: 'Masa y peso no son lo mismo', m: 'La masa (kg) es cuánta materia tiene el cuerpo. El peso es una fuerza (N): w = m · g = m × 9.81.', lens: 'ley-peso' },
+    F_T2: { t: 'Revisa el cuadrado de t', m: 'En h = g · t² ÷ 2 solo el tiempo va al cuadrado: primero t × t, después × 9.81 y al final ÷ 2.', lens: 'cl-formulas' },
+    F_HALF: { t: 'Faltó dividir entre 2', m: 'La altura es g · t² ÷ 2. Sin dividir entre 2, el resultado sale al doble.', lens: 'cl-formulas' },
+    F_SQRT: { t: 'Faltó la raíz cuadrada', m: 'v = √(2 · g · h): primero multiplica 2 × 9.81 × h y después saca la raíz. Sin la raíz, la velocidad sale enorme.', lens: 'cl-formulas' },
+    F_CL2: { t: 'Faltó el 2', m: 'v = √(2 · g · h) y t = √(2 · h ÷ g) llevan un 2 dentro de la raíz.', lens: 'cl-formulas' },
+    F_CL_DESP: { t: 'Despeje de caída libre', m: 'De v = g · t salen t = v ÷ g y g = v ÷ t. La velocidad queda arriba; g ÷ v o v · g no dan el tiempo.', lens: 'cl-formulas' },
+    F_TRUNC: { t: 'Recortaste en lugar de redondear', m: 'Para redondear a 2 decimales mira la <b>tercera</b> cifra: si es 5 o más, la segunda sube. 2.997 → 3.00, no 2.99. Y en medio de la cuenta conserva todos los decimales; redondea solo al final.', lens: 'red-regla' },
+    F_NWC: { t: 'Revisa el concepto', m: 'Repasa qué dicen la primera y la segunda ley de Newton, y la diferencia entre masa y peso.', lens: 'ley-primera' },
+    F_ESCVEC: { t: '¿Escalar o vectorial?', m: 'Un escalar solo tiene cantidad y unidad (masa, tiempo, distancia, rapidez). Un vector además tiene dirección y sentido (desplazamiento, velocidad, aceleración, fuerza).', lens: 'ley-vector' }
+  });
+  // Combinaciones de dos errores: se registran todas para que el panel del tutor las nombre
+  (function () {
+    const C = ['F_UNITS', 'F_DV', 'F_NW_DIV', 'F_NW_DESP', 'F_LB', 'F_FU_HALF', 'F_FU_INV', 'F_OUT', 'F_T2', 'F_HALF', 'F_SQRT', 'F_CL2', 'F_CL_DESP', 'F_NW_A', 'F_DESP_A', 'F_SWAP', 'F_HMIN', 'F_MW'];
+    for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) {
+      const [a, b] = [C[i], C[j]].sort(); const A = ERR[a], B = ERR[b];
+      ERR[a + '+' + b] = { t: 'Dos errores a la vez', m: `<b>1. ${A.t}.</b> ${A.m}<br><b>2. ${B.t}.</b> ${B.m}`, lens: A.lens, combo: [a, b] };
+    }
+  })();
+
+  /* ---------- Segunda ley: F = m · a ---------- */
+  const NW_OBJ = [
+    { who: 'un proyectil', m: [80, 250, 0], a: [2, 6, 1] },
+    { who: 'una carretilla cargada de mineral', m: [300, 900, 0], a: [0.5, 1.8, 1] },
+    { who: 'un auto', m: [900, 1600, 0], a: [1.5, 4, 1] },
+    { who: 'un camión de una gira de conciertos', m: [3500, 9000, 0], a: [0.5, 1.5, 1] },
+    { who: 'una caja de chocolates en una banda de la fábrica', m: [2, 15, 1], a: [0.3, 1.5, 1] },
+    { who: 'un balón de fútbol', m: [0.41, 0.45, 2], a: [20, 80, 0] },
+    { who: 'un carrito de supermercado', m: [12, 40, 0], a: [0.5, 2, 1] },
+    { who: 'una bicicleta con su ciclista', m: [60, 95, 0], a: [0.8, 2.5, 1] },
+    { who: 'un piano que mueven al escenario', m: [180, 400, 0], a: [0.2, 0.8, 1] }
+  ];
+  const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+  function nwData() {
+    const O = pick(NW_OBJ); const m = rnd(O.m[0], O.m[1], O.m[2]); const a = rnd(O.a[0], O.a[1], O.a[2]) || 1;
+    return { O, m, a, F: round(m * a, 2) };
+  }
+  const lbOf = (kg) => kg / 0.454;
+  // Calcular la fuerza
+  function genNwF() {
+    const { O, m, a } = nwData(); const inLb = O.m[1] >= 20 && Math.random() < 0.3;
+    const mG = inLb ? round(lbOf(m), 0) : m; const mKg = inLb ? mG * 0.454 : m; const ans = mKg * a;
+    const V = flagVariants((f) => { const mm = f.lb ? mG : (f.lbw ? mG / 0.454 : mKg); return f.div ? mm / a : mm * a; }, Object.assign({ div: 'F_NW_DIV' }, inLb ? { lb: 'F_LB', lbw: 'F_LB' } : {}));
+    V.push({ v: a / mKg, err: 'F_NW_DIV' });
+    return {
+      type: 'num', unit: 'N', prompt: `<p>Si ${O.who} de ${fmt(mG)} ${inLb ? 'lb' : 'kg'} de masa acelera a ${fmt(a)} m/s², ¿con qué fuerza <b>(N)</b> se mueve?</p>`, answerText: show(ans) + ' N',
+      solution: sol({ datos: `<p>m = ${fmt(mG)} ${inLb ? 'lb' : 'kg'}<br>a = ${fmt(a)} m/s²<br>F = ? (N)</p>`, formula: '<p class="mono">F = m · a</p>', conv: inLb ? `<p>${fmt(mG)} lb × 0.454 = ${show(mKg)} kg</p>` : '<p>No hace falta: ya está en kg y m/s².</p>', sust: `<p class="mono">F = (${show(mKg)} kg)(${fmt(a)} m/s²)</p>`, res: `<p><b>F = ${show(ans)} N</b></p>`, check: 'Un newton es kg · m/s². Más masa o más aceleración → más fuerza.' }),
+      check: numCheck(ans, V)
+    };
+  }
+  // Calcular la masa (kg o lb)
+  function genNwM() {
+    const { O, m, a } = nwData(); const F = round(m * a, m * a >= 100 ? 0 : 1); const askU = O.m[1] >= 20 && Math.random() < 0.45 ? 'lb' : 'kg';
+    const mKg = F / a; const ans = askU === 'lb' ? lbOf(mKg) : mKg;
+    const V = flagVariants((f) => { let x = f.desp ? F * a : (f.desp2 ? a / F : F / a); if (askU === 'lb') x = f.out ? x : (f.lbw ? x * 0.454 : lbOf(x)); return x; }, Object.assign({ desp: 'F_NW_DESP', desp2: 'F_NW_DESP' }, askU === 'lb' ? { out: 'F_OUT', lbw: 'F_LB' } : {}));
+    return {
+      type: 'num', unit: askU, prompt: `<p>Para mover ${O.who} se necesitó una fuerza de ${fmt(F)} N y adquirió una aceleración de ${fmt(a)} m/s². Calcula su masa <b>(${askU === 'lb' ? 'libras' : 'kg'})</b>.</p>`, answerText: show(ans) + ' ' + askU,
+      solution: sol({ datos: `<p>F = ${fmt(F)} N<br>a = ${fmt(a)} m/s²<br>m = ? (${askU})</p>`, formula: `<p class="mono">m = ${frac('F', 'a')}</p>`, sust: `<p class="mono">m = ${frac(fmt(F) + ' N', fmt(a) + ' m/s²')} = ${show(mKg)} kg</p>`, conv: askU === 'lb' ? `<p>${show(mKg)} kg ÷ 0.454 = ${show(ans)} lb</p>` : '', res: `<p><b>m = ${show(ans)} ${askU}</b></p>`, check: 'Con la misma fuerza, si la aceleración es chica la masa es grande.' }),
+      check: numCheck(ans, V)
+    };
+  }
+  // Calcular la aceleración
+  function genNwA() {
+    const { O, m, a } = nwData(); const F = round(m * a, m * a >= 100 ? 0 : 1); const inLb = O.m[1] >= 20 && Math.random() < 0.3;
+    const mG = inLb ? round(lbOf(m), 0) : m; const mKg = inLb ? mG * 0.454 : m; const ans = F / mKg;
+    const V = flagVariants((f) => { const mm = f.lb ? mG : mKg; return f.desp ? F * mm : (f.desp2 ? mm / F : F / mm); }, Object.assign({ desp: 'F_NW_DESP', desp2: 'F_NW_DESP' }, inLb ? { lb: 'F_LB' } : {}));
+    return {
+      type: 'num', unit: 'm/s²', prompt: `<p>A ${O.who} de ${fmt(mG)} ${inLb ? 'lb' : 'kg'} se le aplica una fuerza de ${fmt(F)} N. ¿Qué aceleración <b>(m/s²)</b> adquiere?</p>`, answerText: show(ans) + ' m/s²',
+      solution: sol({ datos: `<p>F = ${fmt(F)} N<br>m = ${fmt(mG)} ${inLb ? 'lb' : 'kg'}<br>a = ? (m/s²)</p>`, formula: `<p class="mono">a = ${frac('F', 'm')}</p>`, conv: inLb ? `<p>${fmt(mG)} lb × 0.454 = ${show(mKg)} kg</p>` : '', sust: `<p class="mono">a = ${frac(fmt(F) + ' N', show(mKg) + ' kg')}</p>`, res: `<p><b>a = ${show(ans)} m/s²</b></p>`, check: 'Con la misma fuerza, un cuerpo con más masa acelera menos.' }),
+      check: numCheck(ans, V)
+    };
+  }
+  // Problema en dos pasos: primero la aceleración, luego F (o m)
+  const NW2 = [
+    { who: 'Un móvil', m: [900, 1600], vf: [60, 130] },
+    { who: 'Un auto', m: [1000, 1500], vf: [70, 120] },
+    { who: 'Una motocicleta con su piloto', m: [180, 320], vf: [50, 110] },
+    { who: 'Un autobús de una gira', m: [8000, 14000], vf: [40, 90] },
+    { who: 'Un carrito de golf', m: [350, 600], vf: [15, 30] }
+  ];
+  function nw2Data() {
+    const O = pick(NW2); const m = R(Math.round(O.m[0] / 5), Math.round(O.m[1] / 5)) * 5;
+    const vU = pick(['km/h', 'km/h', 'mi/h', 'm/s']); const vfKmh = R(O.vf[0], O.vf[1]);
+    const vfG = vU === 'km/h' ? vfKmh : vU === 'mi/h' ? round(vfKmh / 1.609, 1) : round(vfKmh / 3.6, 1);
+    const vi = Math.random() < 0.45 ? 0 : R(2, 6); const tU = Math.random() < 0.35 ? 'min' : 's';
+    const tG = tU === 'min' ? pick([0.5, 1, 1.5, 2, 2.5]) : R(8, 30);
+    const vfS = toSI(vfG, vU), tS = toSI(tG, tU); const a = (vfS - vi) / tS;
+    if (a <= 0.05) return nw2Data();
+    return { O, m, vU, vfG, vfS, vi, tU, tG, tS, a };
+  }
+  function nw2Calc(D, f) {
+    let vf = D.vfS; if (f.vu) vf = D.vfG; else if (f.half && D.vU !== 'm/s') vf = D.vU === 'km/h' ? D.vfG * 1000 : D.vfG * 1609.34;
+    const t = f.tu ? D.tG : D.tS; const vi = f.dv ? 0 : D.vi;
+    const a = (vf - vi) / t; return { a, vf };
+  }
+  function genNw2() {
+    const D = nw2Data(); const askM = Math.random() < 0.3;
+    const codes = { dv: D.vi ? 'F_DV' : null, vu: D.vU !== 'm/s' ? 'F_UNITS' : null, half: D.vU !== 'm/s' ? 'F_FU_HALF' : null, tu: D.tU === 'min' ? 'F_UNITS' : null, div: askM ? 'F_NW_DESP' : 'F_NW_DIV', nwa: 'F_NW_A' };
+    Object.keys(codes).forEach((k) => { if (!codes[k]) delete codes[k]; });
+    const datoVi = D.vi ? `parte con una velocidad de ${D.vi} m/s y alcanza` : 'parte del reposo y alcanza';
+    if (!askM) {
+      const ans = D.m * D.a;
+      const V = flagVariants((f) => { const { a, vf } = nw2Calc(D, f); if (f.nwa) return D.m * vf; return f.div ? D.m / a : D.m * a; }, codes);
+      return {
+        type: 'num', unit: 'N', prompt: `<p>${D.O.who} de ${fmt(D.m)} kg ${datoVi} ${fmt(D.vfG)} ${D.vU} en ${fmt(D.tG)} ${D.tU === 'min' ? 'min' : 'segundos'}. ¿Qué fuerza <b>(N)</b> desarrolló el motor?</p>`, answerText: show(ans) + ' N',
+        solution: nw2Sol(D, 'F', ans), check: numCheck(ans, V)
+      };
+    }
+    const F = round(D.m * D.a, 0); const askU = Math.random() < 0.5 ? 'lb' : 'kg'; const mKg = F / D.a; const ans = askU === 'lb' ? lbOf(mKg) : mKg;
+    if (askU === 'lb') { codes.out = 'F_OUT'; }
+    const V = flagVariants((f) => { const { a, vf } = nw2Calc(D, f); let x = f.nwa ? F / vf : f.div ? F * a : F / a; if (askU === 'lb') x = f.out ? x : lbOf(x); return x; }, codes);
+    return {
+      type: 'num', unit: askU, prompt: `<p>A un móvil se le aplica una fuerza de ${fmt(F)} N. ${D.vi ? `Partió con una velocidad de ${D.vi} m/s` : 'Partió del reposo'} y llegó a ${fmt(D.vfG)} ${D.vU} en ${fmt(D.tG)} ${D.tU === 'min' ? 'min' : 's'}. Calcula su masa <b>(${askU === 'lb' ? 'libras' : 'kg'})</b>.</p>`, answerText: show(ans) + ' ' + askU,
+      solution: nw2Sol(Object.assign({}, D, { F }), 'm', ans, askU), check: numCheck(ans, V)
+    };
+  }
+  function nw2Sol(D, ask, ans, askU) {
+    const conv = [D.vU !== 'm/s' ? convLine(D.vfG, D.vU, 'm/s') : '', D.tU === 'min' ? `<p>${fmt(D.tG)} min × 60 = ${fmt(D.tS)} s</p>` : ''].join('');
+    return sol({
+      datos: `<p>${ask === 'F' ? 'm = ' + fmt(D.m) + ' kg' : 'F = ' + fmt(D.F) + ' N'}<br>vi = ${D.vi} m/s<br>vf = ${fmt(D.vfG)} ${D.vU}<br>t = ${fmt(D.tG)} ${D.tU}<br>${ask} = ?</p>`,
+      conv: conv || '<p>No hace falta: ya está en m/s y s.</p>',
+      formula: `<p class="mono">1) a = ${frac('vf − vi', 't')}</p><p class="mono">2) ${ask === 'F' ? 'F = m · a' : 'm = ' + frac('F', 'a')}</p>`,
+      sust: `<p class="mono">a = ${frac(show(D.vfS) + ' − ' + D.vi, fmt(D.tS))} = ${show(D.a)} m/s²</p><p class="mono">${ask === 'F' ? `F = (${fmt(D.m)})(${show(D.a)})` : `m = ${frac(fmt(D.F), show(D.a))} = ${show(D.F / D.a)} kg`}</p>`,
+      res: (askU === 'lb' ? `<p>${show(D.F / D.a)} kg ÷ 0.454</p>` : '') + `<p><b>${ask} = ${show(ans)} ${ask === 'F' ? 'N' : askU}</b></p>`,
+      check: 'Son dos pasos: la aceleración primero (con todo en m/s y s) y luego la segunda ley. Usa la aceleración con todos sus decimales.'
+    });
+  }
+  // Peso: w = m · g
+  function genPeso() {
+    const who = pick(['una persona', 'una mochila', 'un costal de arena', 'una caja de chocolates', 'un balón de fútbol', 'una guitarra', 'una sandía']);
+    const rg = { 'una persona': [40, 85, 0], 'una mochila': [3, 9, 1], 'un costal de arena': [20, 50, 0], 'una caja de chocolates': [0.5, 3, 1], 'un balón de fútbol': [0.41, 0.45, 2], 'una guitarra': [2, 4.5, 1], 'una sandía': [4, 10, 1] }[who];
+    const m = rnd(rg[0], rg[1], rg[2]);
+    if (Math.random() < 0.6) {
+      const inLb = m >= 3 && Math.random() < 0.3; const mG = inLb ? round(lbOf(m), 0) : m; const mKg = inLb ? mG * 0.454 : m; const ans = mKg * G;
+      const V = flagVariants((f) => { const mm = f.lb ? mG : mKg; return f.mw ? mm : f.div ? mm / G : mm * G; }, Object.assign({ mw: 'F_MW', div: 'F_NW_DIV' }, inLb ? { lb: 'F_LB' } : {}));
+      return { type: 'num', unit: 'N', prompt: `<p>¿Cuánto pesa <b>(N)</b> ${who} de ${fmt(mG)} ${inLb ? 'lb' : 'kg'} de masa? Usa g = 9.81 m/s².</p>`, answerText: show(ans) + ' N',
+        solution: sol({ datos: `<p>m = ${fmt(mG)} ${inLb ? 'lb' : 'kg'}<br>g = 9.81 m/s²</p>`, formula: '<p class="mono">w = m · g</p>', conv: inLb ? `<p>${fmt(mG)} × 0.454 = ${show(mKg)} kg</p>` : '', sust: `<p class="mono">w = (${show(mKg)})(9.81)</p>`, res: `<p><b>w = ${show(ans)} N</b></p>`, check: 'El peso es la fuerza con que la Tierra jala al cuerpo: es la segunda ley con a = g.' }), check: numCheck(ans, V) };
+    }
+    const w = round(m * G, 1); const ans = w / G;
+    const V = [{ v: w * G, err: 'F_NW_DESP' }, { v: w, err: 'F_MW' }, { v: G / w, err: 'F_NW_DESP' }];
+    return { type: 'num', unit: 'kg', prompt: `<p>${cap(who)} pesa ${fmt(w)} N. ¿Cuál es su masa <b>(kg)</b>? Usa g = 9.81 m/s².</p>`, answerText: show(ans) + ' kg',
+      solution: sol({ datos: `<p>w = ${fmt(w)} N<br>g = 9.81 m/s²</p>`, formula: `<p class="mono">m = ${frac('w', 'g')}</p>`, sust: `<p class="mono">m = ${frac(fmt(w), '9.81')}</p>`, res: `<p><b>m = ${show(ans)} kg</b></p>`, check: 'En kg el número es casi 10 veces más chico que en newtons.' }), check: numCheck(ans, V) };
+  }
+  // Despeje de F = m · a (opción múltiple)
+  function genDespNw() {
+    const ask = pick(['F', 'm', 'a']);
+    const sets = { F: ['F = m · a', ['F = ' + frac('m', 'a'), 'F = ' + frac('a', 'm'), 'F = m + a']], m: ['m = ' + frac('F', 'a'), ['m = F · a', 'm = ' + frac('a', 'F'), 'm = F − a']], a: ['a = ' + frac('F', 'm'), ['a = F · m', 'a = ' + frac('m', 'F'), 'a = F − m']] };
+    const [good, wrong] = sets[ask]; const name = { F: 'la fuerza', m: 'la masa', a: 'la aceleración' }[ask];
+    return mcItem('f_desp_nw', `<p>Con la segunda ley de Newton, ¿con qué fórmula se calcula <b>${name}</b>?</p>`, [good, ...wrong], [null, ask === 'F' ? 'F_NW_DIV' : 'F_NW_DESP', ask === 'F' ? 'F_NW_DIV' : 'F_NW_DESP', ask === 'F' ? 'F_NW_DIV' : 'F_NW_DESP'],
+      `<p>Triángulo: <b>F</b> arriba; <b>m</b> y <b>a</b> abajo. Tapa ${ask}: ${ask === 'F' ? 'quedan m y a lado a lado → se <b>multiplican</b>' : 'queda F arriba de ' + (ask === 'm' ? 'a' : 'm') + ' → se <b>divide</b>'}.</p><p><b>${good}</b></p>`);
+  }
+  // Despeje de caída libre (opción múltiple)
+  function genDespCl() {
+    const q = pick([
+      ['Si v = g · t, el tiempo es…', ['t = ' + frac('v', 'g'), 't = v · g', 't = ' + frac('g', 'v'), 't = v − g'], 'F_CL_DESP'],
+      ['Para calcular la altura desde la que cae un objeto en un tiempo t, se usa…', ['h = ' + frac('g · t²', '2'), 'h = ' + frac('g · t', '2'), 'h = g · t²', 'h = ' + frac('(g · t)²', '2')], 'F_T2'],
+      ['Para calcular la velocidad con que llega al suelo un objeto que cae desde una altura h, se usa…', ['v = √(2 · g · h)', 'v = 2 · g · h', 'v = √(g · h)', 'v = ' + frac('h', 'g')], 'F_SQRT'],
+      ['Si se conoce la altura h, el tiempo de caída es…', ['t = √(' + frac('2 · h', 'g') + ')', 't = ' + frac('2 · h', 'g'), 't = √(' + frac('2 · g', 'h') + ')', 't = ' + frac('h', 'g')], 'F_SQRT']
+    ]);
+    return mcItem('f_desp_cl', `<p>${q[0]}</p>`, q[1], [null, q[2], q[2] === 'F_T2' ? 'F_HALF' : 'F_CL_DESP', q[2] === 'F_T2' ? 'F_T2' : 'F_CL2'], `<p><b>${q[1][0]}</b></p><p class="small muted">Las fórmulas de caída libre: v = g · t · h = g · t² ÷ 2 · v = √(2 · g · h), con g = 9.81 m/s².</p>`);
+  }
+
+  /* ---------- Caída libre ---------- */
+  const CL_OBJ = ['una piedra', 'una manzana', 'un balón', 'una piña', 'una llave', 'un celular', 'un mazo', 'una pelota de tenis', 'un lápiz'];
+  const CL_FROM = [['la azotea de un edificio', [12, 60]], ['un puente', [15, 70]], ['lo alto de un pino', [6, 25]], ['el techo de una casa', [3, 8]], ['una mesa', [0.7, 1.2]], ['un globo aerostático', [40, 120]], ['la tribuna de un estadio', [8, 30]]];
+  // Nota (no error) si su respuesta sale de recortar decimales en medio de la cuenta
+  function clCheck(ans, V, truncV) {
+    const base = numCheck(ans, V);
+    const f = (inp) => {
+      const r = base(inp); const v = parseNum(inp.v);
+      if (r.ok && isFinite(truncV) && !near(truncV, ans, 0.003) && Math.abs(v - truncV) < Math.abs(v - ans) && near(v, truncV, 0.002)) return ok('Ojo: tu resultado sale de recortar decimales a la mitad (por ejemplo 2.997 → 2.99). Redondea solo al final: así te da exacto.');
+      return r;
+    };
+    f.ans = ans; f.variants = V; return f;
+  }
+  function genClV() {
+    const t = pick([rnd(1, 5, 1), R(1, 6)]); const askU = Math.random() < 0.25 ? 'km/h' : 'm/s'; const vS = G * t; const ans = fromSI(vS, askU);
+    const V = flagVariants((f) => { const x = f.d1 ? t / G : f.d2 ? G / t : G * t; return askU === 'km/h' && !f.out ? x * 3.6 : x; }, Object.assign({ d1: 'F_CL_DESP', d2: 'F_CL_DESP' }, askU === 'km/h' ? { out: 'F_OUT' } : {}));
+    return { type: 'num', unit: askU, prompt: `<p>Se deja caer ${pick(CL_OBJ)} y tarda ${fmt(t)} s en llegar al suelo. ¿Con qué velocidad <b>(${askU})</b> llega?</p>`, answerText: show(ans) + ' ' + askU,
+      solution: sol({ datos: `<p>g = 9.81 m/s²<br>t = ${fmt(t)} s<br>vi = 0 (se deja caer)</p>`, formula: '<p class="mono">v = g · t</p>', sust: `<p class="mono">v = (9.81)(${fmt(t)}) = ${show(vS)} m/s</p>`, res: (askU === 'km/h' ? `<p>${show(vS)} × 3.6</p>` : '') + `<p><b>v = ${show(ans)} ${askU}</b></p>`, check: 'Cada segundo de caída gana 9.81 m/s.' }), check: numCheck(ans, V) };
+  }
+  function genClT() {
+    const vU = Math.random() < 0.3 ? 'km/h' : 'm/s'; const vS = rnd(5, 45, 1); const vG = vU === 'km/h' ? round(vS * 3.6, 1) : vS; const vSI = toSI(vG, vU); const ans = vSI / G;
+    const V = flagVariants((f) => { const v = f.vu ? vG : vSI; return f.d1 ? v * G : f.d2 ? G / v : v / G; }, Object.assign({ d1: 'F_CL_DESP', d2: 'F_CL_DESP' }, vU === 'km/h' ? { vu: 'F_UNITS' } : {}));
+    return { type: 'num', unit: 's', prompt: `<p>${cap(pick(CL_OBJ))} se deja caer y llega al suelo con una velocidad de ${fmt(vG)} ${vU}. ¿Cuánto tiempo <b>(s)</b> tardó en caer?</p>`, answerText: show(ans) + ' s',
+      solution: sol({ datos: `<p>g = 9.81 m/s²<br>v = ${fmt(vG)} ${vU}</p>`, conv: vU === 'km/h' ? convLine(vG, 'km/h', 'm/s') : '', formula: `<p class="mono">t = ${frac('v', 'g')}</p>`, sust: `<p class="mono">t = ${frac(show(vSI), '9.81')}</p>`, res: `<p><b>t = ${show(ans)} s</b></p>` }), check: numCheck(ans, V) };
+  }
+  function genClH() {
+    const t = pick([rnd(0.5, 5, 1), R(1, 5), rnd(1, 4, 2)]); const ans = G * t * t / 2; const [from] = pick(CL_FROM);
+    const V = [{ v: G * t / 2, err: 'F_T2' }, { v: G * t * t, err: 'F_HALF' }, { v: G * t, err: 'F_T2' }, { v: Math.pow(G * t, 2) / 2, err: 'F_T2' }, { v: G * t * 2, err: 'F_HALF+F_T2' }];
+    return { type: 'num', unit: 'm', prompt: `<p>${cap(pick(CL_OBJ))} cae desde ${from} y tarda ${fmt(t)} s en llegar al suelo. ¿De qué altura <b>(m)</b> cayó?</p>`, answerText: show(ans) + ' m',
+      solution: sol({ datos: `<p>g = 9.81 m/s²<br>t = ${fmt(t)} s</p>`, formula: `<p class="mono">h = ${frac('g · t²', '2')}</p>`, sust: `<p class="mono">h = ${frac('(9.81)(' + fmt(t) + ')²', '2')} = ${frac('(9.81)(' + show(t * t) + ')', '2')}</p>`, res: `<p><b>h = ${show(ans)} m</b></p>`, check: 'Primero t × t; luego × 9.81; al final ÷ 2.' }), check: numCheck(ans, V) };
+  }
+  function genClVh() {
+    const [from, rg] = pick(CL_FROM); const hU = Math.random() < 0.3 ? 'ft' : 'm'; let hM = rnd(rg[0], rg[1], rg[1] < 2 ? 2 : 0);
+    const hG = hU === 'ft' ? round(hM * 3.281, 0) || 3 : hM; const hS = toSI(hG, hU); const ans = Math.sqrt(2 * G * hS);
+    const V = flagVariants((f) => { const h = f.hu ? hG : hS; const inside = (f.two ? 1 : 2) * G * h; return f.sq ? inside : Math.sqrt(inside); }, Object.assign({ sq: 'F_SQRT', two: 'F_CL2' }, hU === 'ft' ? { hu: 'F_UNITS' } : {}));
+    return { type: 'num', unit: 'm/s', prompt: `<p>¿Con qué velocidad <b>(m/s)</b> llega al suelo ${pick(CL_OBJ)} que se deja caer desde ${from}, a ${fmt(hG)} ${hU === 'ft' ? 'pies' : 'metros'} de altura?</p>`, answerText: show(ans) + ' m/s',
+      solution: sol({ datos: `<p>g = 9.81 m/s²<br>h = ${fmt(hG)} ${hU}</p>`, conv: hU === 'ft' ? `<p>1 m = 3.281 ft → ${fmt(hG)} ÷ 3.281 = ${show(hS)} m</p>` : '', formula: '<p class="mono">v = √(2 · g · h)</p>', sust: `<p class="mono">v = √((2)(9.81)(${show(hS)})) = √${show(2 * G * hS)}</p>`, res: `<p><b>v = ${show(ans)} m/s</b></p>`, check: 'Primero multiplica todo lo de adentro y al final saca la raíz.' }), check: numCheck(ans, V) };
+  }
+  function genClTh() {
+    const [from, rg] = pick(CL_FROM); const h = rnd(Math.max(rg[0], 2), rg[1], 0); const ans = Math.sqrt(2 * h / G);
+    const V = flagVariants((f) => { const inside = f.inv ? (2 * G) / h : (f.two ? 1 : 2) * h / G; return f.sq ? inside : Math.sqrt(inside); }, { sq: 'F_SQRT', two: 'F_CL2', inv: 'F_CL_DESP' });
+    return { type: 'num', unit: 's', prompt: `<p>Se deja caer ${pick(CL_OBJ)} desde ${from}, a ${fmt(h)} m de altura. ¿Cuánto tiempo <b>(s)</b> tarda en llegar al suelo?</p>`, answerText: show(ans) + ' s',
+      solution: sol({ datos: `<p>g = 9.81 m/s²<br>h = ${fmt(h)} m</p>`, formula: `<p class="mono">t = √(${frac('2 · h', 'g')})</p>`, sust: `<p class="mono">t = √(${frac('(2)(' + fmt(h) + ')', '9.81')}) = √${show(2 * h / G)}</p>`, res: `<p><b>t = ${show(ans)} s</b></p>`, check: 'Sale de despejar t en h = g · t² ÷ 2.' }), check: numCheck(ans, V) };
+  }
+  // Dos pasos, como en el cuaderno: de la velocidad al tiempo y a la altura
+  function genCl2() {
+    const vU = Math.random() < 0.35 ? 'km/h' : 'm/s'; let vG = vU === 'km/h' ? rnd(5, 40, 1) : rnd(6, 40, 1); const vS = toSI(vG, vU);
+    const t = vS / G; const ans = G * t * t / 2; const tT = trunc(t, 2); const truncV = G * tT * tT / 2;
+    const codes = Object.assign({ t2: 'F_T2', half: 'F_HALF', desp: 'F_CL_DESP' }, vU === 'km/h' ? { vu: 'F_UNITS' } : {});
+    const V = flagVariants((f) => { const v = f.vu ? vG : vS; const tt = f.desp ? v * G : v / G; return f.t2 ? G * tt / (f.half ? 1 : 2) : G * tt * tt / (f.half ? 1 : 2); }, codes);
+    return { type: 'num', unit: 'm', prompt: `<p>${cap(pick(CL_OBJ))} se deja caer desde ${pick(CL_FROM)[0]} y llega al suelo con una velocidad de ${fmt(vG)} ${vU}. Calcula la altura <b>(m)</b> desde la que cayó.</p>`, answerText: show(ans) + ' m',
+      solution: sol({ datos: `<p>g = 9.81 m/s²<br>v = ${fmt(vG)} ${vU}</p>`, conv: vU === 'km/h' ? convLine(vG, 'km/h', 'm/s') : '', formula: `<p class="mono">1) t = ${frac('v', 'g')}</p><p class="mono">2) h = ${frac('g · t²', '2')}</p>`, sust: `<p class="mono">t = ${frac(show(vS), '9.81')} = ${fmt(round(t, 4))} s</p><p class="mono">h = ${frac('(9.81)(' + fmt(round(t, 4)) + ')²', '2')}</p>`, res: `<p><b>h = ${show(ans)} m</b></p>`, check: `Usa t con todos sus decimales (${fmt(round(t, 4))}), no recortado a ${fmt(tT)}.` }),
+      check: clCheck(ans, V, truncV) };
+  }
+
+  /* ---------- Redondear al final ---------- */
+  function genRound() {
+    const d = pick([2, 2, 2, 1]);
+    // un número cuya cifra siguiente sea 5 o más la mayoría de las veces (donde recortar y redondear difieren)
+    let x; do { x = rnd(0.2, 60, 4); } while (Math.random() < 0.75 && (Math.floor(x * Math.pow(10, d + 1)) % 10) < 5);
+    const ans = round(x, d); const tr = trunc(x, d);
+    const ctx = Math.random() < 0.5 ? `<p>La calculadora da <span class="mono">${fmt(x)}</span>. Escríbelo redondeado a <b>${d === 2 ? 'dos decimales' : 'un decimal'}</b>.</p>` : `<p>Redondea a <b>${d === 2 ? 'dos decimales' : 'un decimal'}</b>:</p><p class="expr">${fmt(x)}</p>`;
+    const nx = Math.floor(x * Math.pow(10, d + 1) + 1e-9) % 10;
+    const f = (inp) => { const v = parseNum(inp.v); if (isNaN(v)) return bad('INVALID'); if (Math.abs(v - ans) < 1e-9) return ok(); if (Math.abs(v - tr) < 1e-9) return bad('F_TRUNC'); return bad('GENERIC'); };
+    return { type: 'num', prompt: ctx, answerText: ans.toFixed(d),
+      solution: `<p>La cifra que sigue después del ${d === 2 ? 'segundo' : 'primer'} decimal es <b>${nx}</b>. ${nx >= 5 ? 'Como es 5 o más, la anterior <b>sube</b> uno' : 'Como es menor que 5, la anterior se queda igual'}.</p><p class="mono">${fmt(x)} → <b>${ans.toFixed(d)}</b></p>${nx >= 5 ? `<p class="small muted">Recortar daría ${tr.toFixed(d)}: eso no es redondear.</p>` : ''}`,
+      check: f };
+  }
+
+  /* ---------- Conceptos: leyes de Newton, masa y peso, escalares y vectores ---------- */
+  const NWC = [
+    ['Un cuerpo en reposo sigue en reposo, y uno en movimiento sigue moviéndose en línea recta y a velocidad constante, mientras ninguna fuerza lo cambie. Esto dice…', ['La primera ley de Newton (inercia)', 'La segunda ley de Newton', 'La caída libre', 'La ley de la gravedad']],
+    ['La tendencia de un cuerpo a seguir como está (quieto o moviéndose igual) se llama…', ['Inercia', 'Aceleración', 'Peso', 'Gravedad']],
+    ['Cuando el camión frena de golpe, los pasajeros se van hacia adelante. Es un ejemplo de…', ['Inercia (primera ley)', 'Segunda ley', 'Caída libre', 'Peso']],
+    ['La aceleración de un cuerpo es directamente proporcional a la fuerza que se le aplica e inversamente proporcional a su masa. Esto dice…', ['La segunda ley de Newton', 'La primera ley de Newton', 'La ley de la inercia', 'La caída libre']],
+    ['Si a un carrito le aplicas el doble de fuerza, su aceleración…', ['Se duplica', 'Se reduce a la mitad', 'No cambia', 'Se vuelve cero']],
+    ['Si con la misma fuerza empujas un carrito con el doble de masa, su aceleración…', ['Se reduce a la mitad', 'Se duplica', 'No cambia', 'Se cuadruplica']],
+    ['Un newton (N) es igual a…', ['1 kg · m/s²', '1 kg · m/s', '1 m/s²', '1 kg/m']],
+    ['La masa se mide en ___ y el peso en ___.', ['kilogramos; newtons', 'newtons; kilogramos', 'kilogramos; kilogramos', 'metros; segundos']],
+    ['El peso de un cuerpo es…', ['La fuerza con que la Tierra lo atrae: w = m · g', 'La cantidad de materia que tiene', 'Lo mismo que su masa', 'Su velocidad al caer']],
+    ['Si una astronauta viaja a la Luna, ¿qué cambia?', ['Su peso; su masa sigue igual', 'Su masa; su peso sigue igual', 'Las dos cambian', 'Ninguna cambia']],
+    ['En la caída libre (sin aire), todos los cuerpos caen con la misma aceleración, que en la Tierra es…', ['9.81 m/s²', '9.81 m/s', '1 m/s²', 'Mayor para los cuerpos pesados']],
+    ['Se deja caer un objeto desde arriba. Su velocidad inicial es…', ['0 m/s', '9.81 m/s', 'Igual a su velocidad final', 'Depende de su masa']],
+    ['Mientras un objeto cae libremente, su velocidad…', ['Aumenta 9.81 m/s cada segundo', 'Se mantiene igual', 'Disminuye', 'Aumenta 9.81 m cada segundo']]
+  ];
+  function genNwConc() { const [q, o] = pick(NWC); return mcItem('f_nw_conc', `<p>${q}</p>`, o, [null, 'F_NWC', 'F_NWC', 'F_NWC'], `<p>Respuesta: <b>${o[0]}</b>.</p>`); }
+  const EV = [
+    ['La masa (75 kg)', 'escalar'], ['El tiempo (12 s)', 'escalar'], ['La distancia recorrida (300 m)', 'escalar'], ['La rapidez (60 km/h)', 'escalar'], ['La temperatura (25 °C)', 'escalar'],
+    ['El desplazamiento (300 m hacia el norte)', 'vectorial'], ['La velocidad (60 km/h hacia Tijuana)', 'vectorial'], ['La fuerza (40 N hacia la derecha)', 'vectorial'], ['La aceleración (9.81 m/s² hacia abajo)', 'vectorial'], ['El peso (500 N hacia abajo)', 'vectorial']
+  ];
+  const EV2 = [
+    ['Una jugadora corre alrededor de toda la cancha y regresa al punto de salida. Su desplazamiento es…', ['Cero', 'El perímetro de la cancha', 'El doble del largo de la cancha', 'Igual a la distancia recorrida']],
+    ['¿Qué diferencia hay entre rapidez y velocidad?', ['La velocidad incluye dirección y sentido; la rapidez no', 'Son exactamente lo mismo', 'La rapidez incluye dirección; la velocidad no', 'La rapidez se mide en m/s² y la velocidad en m/s']],
+    ['¿Qué diferencia hay entre distancia y desplazamiento?', ['La distancia es todo lo recorrido; el desplazamiento va en línea recta del inicio al final, con dirección', 'Son lo mismo', 'El desplazamiento siempre es mayor', 'La distancia tiene dirección y el desplazamiento no']],
+    ['Una fuerza es una magnitud vectorial porque…', ['Además de cantidad, tiene dirección y sentido', 'Se mide en newtons', 'Siempre es positiva', 'No tiene unidad']]
+  ];
+  function genEscVec() {
+    if (Math.random() < 0.55) { const [x, k] = pick(EV); return mcItem('f_escvec', `<p>${x} es una magnitud…</p>`, k === 'escalar' ? ['Escalar', 'Vectorial'] : ['Vectorial', 'Escalar'], [null, 'F_ESCVEC'], `<p><b>${cap(k)}</b>. ${k === 'escalar' ? 'Basta con la cantidad y la unidad.' : 'Necesita cantidad, dirección y sentido.'}</p>`); }
+    const [q, o] = pick(EV2); return mcItem('f_escvec', `<p>${q}</p>`, o, [null, 'F_ESCVEC', 'F_ESCVEC', 'F_ESCVEC'], `<p>Respuesta: <b>${o[0]}</b>.</p>`);
+  }
+
+  /* ---------- Modo guiado: el problema por pasos ---------- */
+  // Cada paso: { label, q, kind:'num'|'mc', unit, options, check, answerText, why }
+  function mcStep(label, q, options, errs, why) {
+    const order = shuffle(options.map((_, i) => i));
+    return { label, q, kind: 'mc', options: order.map((i) => options[i]), answerText: options[0], why,
+      check: (inp) => { if (inp.choice === undefined || inp.choice === null) return bad('INVALID'); const o = order[inp.choice]; return o === 0 ? ok() : bad(errs[o] || 'GENERIC'); } };
+  }
+  const numStep = (label, q, ans, unit, variants, why, chk) => ({ label, q, kind: 'num', unit, answerText: show(ans) + (unit ? ' ' + unit : ''), why, check: chk || numCheck(ans, variants || []) });
+  function stepsItem(prompt, steps, ans, unit, solution) {
+    return { type: 'steps', prompt, steps, answerText: show(ans) + ' ' + unit, solution,
+      check: (inp) => { const log = (inp && inp.log) || []; if (log.length < steps.length || log.some((x) => !x)) return bad('INVALID'); const first = log.find((x) => x.err); return first ? bad(first.err) : ok(); } };
+  }
+  function genGuidedNw() {
+    const D = nw2Data(); const askLb = Math.random() < 0.35;
+    const steps = [];
+    steps.push(mcStep('Datos', `En el problema, <b>${fmt(D.vfG)} ${D.vU}</b> es…`, ['La velocidad final (vf)', 'La velocidad inicial (vi)', 'La aceleración (a)', 'La fuerza (F)'], [null, 'F_DATA', 'F_DATA', 'F_DATA'], '“Alcanza” o “llega a” es la velocidad final.'));
+    steps.push(mcStep('Datos', D.vi ? `¿Cuánto vale la velocidad inicial?` : `Si el móvil <b>parte del reposo</b>, su velocidad inicial es…`, D.vi ? [D.vi + ' m/s', '0 m/s', fmt(D.vfG) + ' ' + D.vU, '9.81 m/s'] : ['0 m/s', fmt(D.vfG) + ' ' + D.vU, '1 m/s', '9.81 m/s'], [null, 'F_DV', 'F_DATA', 'F_DATA'], D.vi ? 'Es la velocidad con la que empieza.' : 'Reposo = quieto: vi = 0.'));
+    if (D.vU !== 'm/s') { const key = D.vU + '>m/s'; const ch = FU[key]; const [a1, b1] = ch.map((c) => c[2]); steps.push(numStep('Conversión', `Convierte <b>${fmt(D.vfG)} ${D.vU}</b> a m/s.`, D.vfS, 'm/s', [{ v: D.vfG / (a1 * b1), err: 'F_FU_INV' }, { v: D.vfG * a1, err: 'F_FU_HALF' }, { v: D.vfG * b1, err: 'F_FU_HALF' }], `<span class="fu-line">${fuChainHTML(D.vfG, D.vU, ch)}</span> = ${show(D.vfS)} m/s`)); }
+    if (D.tU === 'min') steps.push(numStep('Conversión', `Convierte <b>${fmt(D.tG)} min</b> a segundos.`, D.tS, 's', [{ v: D.tG / 60, err: 'F_DIR' }, { v: D.tG * 100, err: 'F_HMIN' }], `${fmt(D.tG)} × 60 = ${fmt(D.tS)} s`));
+    steps.push(mcStep('Fórmula', 'Primero hay que calcular la aceleración. ¿Con qué fórmula?', ['a = ' + frac('vf − vi', 't'), 'a = ' + frac('vi − vf', 't'), 'a = (vf − vi) · t', 'F = m · v'], [null, 'F_SWAP', 'F_DESP_A', 'F_NW_A'], 'Final menos inicial, entre el tiempo.'));
+    steps.push(numStep('Sustitución', `Calcula la aceleración (m/s²). <span class="small muted">vf = ${show(D.vfS)} m/s · vi = ${D.vi} m/s · t = ${fmt(D.tS)} s</span>`, D.a, 'm/s²', [{ v: D.vfS / D.tS, err: 'F_DV' }, { v: (D.vi - D.vfS) / D.tS, err: 'F_SWAP' }, { v: (D.vfS - D.vi) * D.tS, err: 'F_DESP_A' }], `a = (${show(D.vfS)} − ${D.vi}) ÷ ${fmt(D.tS)} = ${fmt(round(D.a, 4))} m/s². Usa este valor con todos sus decimales en el siguiente paso.`));
+    let ans, unit;
+    if (!askLb) {
+      steps.push(mcStep('Fórmula', 'Ahora la segunda ley. Para la fuerza:', ['F = m · a', 'F = ' + frac('m', 'a'), 'F = ' + frac('a', 'm'), 'F = m · v'], [null, 'F_NW_DIV', 'F_NW_DIV', 'F_NW_A'], 'Masa por aceleración.'));
+      ans = D.m * D.a; unit = 'N';
+      steps.push(numStep('Resultado', `Calcula la fuerza (N) con m = ${fmt(D.m)} kg y a = ${fmt(round(D.a, 4))} m/s².`, ans, 'N', [{ v: D.m / D.a, err: 'F_NW_DIV' }, { v: D.m * D.vfS, err: 'F_NW_A' }], `F = (${fmt(D.m)})(${fmt(round(D.a, 4))}) = ${show(ans)} N`));
+      return stepsItem(`<p><span class="tag">Paso a paso</span></p><p>${D.O.who} de ${fmt(D.m)} kg ${D.vi ? 'parte con ' + D.vi + ' m/s y alcanza' : 'parte del reposo y alcanza'} ${fmt(D.vfG)} ${D.vU} en ${fmt(D.tG)} ${D.tU}. ¿Qué fuerza desarrolló el motor?</p>`, steps, ans, unit, nw2Sol(D, 'F', ans));
+    }
+    const F = round(D.m * D.a, 0); const mKg = F / D.a; ans = lbOf(mKg); unit = 'lb';
+    steps.push(mcStep('Fórmula', 'Ahora la segunda ley. Para la masa:', ['m = ' + frac('F', 'a'), 'm = F · a', 'm = ' + frac('a', 'F'), 'm = ' + frac('F', 'v')], [null, 'F_NW_DESP', 'F_NW_DESP', 'F_NW_A'], 'En el triángulo, F queda arriba de a.'));
+    steps.push(numStep('Sustitución', `Calcula la masa en kg con F = ${fmt(F)} N y a = ${fmt(round(D.a, 4))} m/s².`, mKg, 'kg', [{ v: F * D.a, err: 'F_NW_DESP' }, { v: D.a / F, err: 'F_NW_DESP' }], `m = ${fmt(F)} ÷ ${fmt(round(D.a, 4))} = ${show(mKg)} kg`));
+    steps.push(numStep('Conversión final', `Pasa ${show(mKg)} kg a <b>libras</b> (1 lb = 0.454 kg).`, ans, 'lb', [{ v: mKg * 0.454, err: 'F_LB' }], `${show(mKg)} ÷ 0.454 = ${show(ans)} lb`));
+    return stepsItem(`<p><span class="tag">Paso a paso</span></p><p>A un móvil se le aplica una fuerza de ${fmt(F)} N. ${D.vi ? 'Partió con ' + D.vi + ' m/s' : 'Partió del reposo'} y llegó a ${fmt(D.vfG)} ${D.vU} en ${fmt(D.tG)} ${D.tU}. Calcula su masa en libras.</p>`, steps, ans, unit, nw2Sol(Object.assign({}, D, { F }), 'm', ans, 'lb'));
+  }
+  function genGuidedCl() {
+    const form = pick(['vh', 'vh', 'hv']);
+    if (form === 'vh') {
+      const vU = Math.random() < 0.4 ? 'km/h' : 'm/s'; const vG = rnd(6, 40, 1); const vS = toSI(vG, vU); const t = vS / G; const tR = round(t, 2); const h = G * t * t / 2;
+      const steps = [mcStep('Datos', 'Si el objeto <b>se deja caer</b>, su velocidad inicial es…', ['0 m/s', '9.81 m/s', fmt(vG) + ' ' + vU, 'No se sabe'], [null, 'F_DATA', 'F_DATA', 'F_DATA'], 'Se suelta desde el reposo: vi = 0. La aceleración es g = 9.81 m/s².')];
+      if (vU === 'km/h') steps.push(numStep('Conversión', `Convierte <b>${fmt(vG)} km/h</b> a m/s.`, vS, 'm/s', [{ v: vG * 3.6, err: 'F_FU_INV' }, { v: vG * 1000, err: 'F_FU_HALF' }, { v: vG / 3600, err: 'F_FU_HALF' }], `${convLine(vG, 'km/h', 'm/s').replace(/<\/?p>/g, '')}`));
+      steps.push(mcStep('Fórmula', 'Para el tiempo de caída, a partir de la velocidad:', ['t = ' + frac('v', 'g'), 't = v · g', 't = ' + frac('g', 'v'), 't = √(2 · g · v)'], [null, 'F_CL_DESP', 'F_CL_DESP', 'F_CL_DESP'], 'De v = g · t, la g pasa dividiendo.'));
+      steps.push(numStep('Redondeo', `La calculadora da t = ${show(vS)} ÷ 9.81 = <span class="mono">${fmt(round(t, 5))}</span>. Escribe t <b>redondeado</b> a dos decimales.`, tR, 's', [], `La tercera cifra decide: ${fmt(round(t, 5))} → ${tR.toFixed(2)} s. Para la altura conviene usar todos los decimales.`,
+        (inp) => { const v = parseNum(inp.v); if (isNaN(v)) return bad('INVALID'); if (Math.abs(v - tR) < 1e-9) return ok(); if (Math.abs(v - trunc(t, 2)) < 1e-9) return bad('F_TRUNC'); return bad('GENERIC'); }));
+      steps.push(mcStep('Fórmula', 'Para la altura:', ['h = ' + frac('g · t²', '2'), 'h = ' + frac('g · t', '2'), 'h = g · t²', 'h = v · g'], [null, 'F_T2', 'F_HALF', 'F_CL_DESP'], 'Solo t va al cuadrado, y se divide entre 2.'));
+      steps.push(numStep('Resultado', `Calcula la altura (m) con t = ${fmt(round(t, 4))} s.`, h, 'm', [{ v: G * t / 2, err: 'F_T2' }, { v: G * t * t, err: 'F_HALF' }], `h = (9.81)(${fmt(round(t, 4))})² ÷ 2 = ${show(h)} m`, clCheck(h, [{ v: G * t / 2, err: 'F_T2' }, { v: G * t * t, err: 'F_HALF' }], G * Math.pow(trunc(t, 2), 2) / 2)));
+      return stepsItem(`<p><span class="tag">Paso a paso</span></p><p>${cap(pick(CL_OBJ))} se deja caer y llega al suelo a ${fmt(vG)} ${vU}. ¿Cuánto tiempo tardó y de qué altura cayó?</p>`, steps, h, 'm',
+        sol({ datos: `<p>g = 9.81 m/s²<br>vi = 0<br>v = ${fmt(vG)} ${vU}</p>`, formula: `<p class="mono">t = ${frac('v', 'g')} · h = ${frac('g · t²', '2')}</p>`, sust: `<p class="mono">t = ${fmt(round(t, 4))} s</p>`, res: `<p><b>t = ${tR.toFixed(2)} s · h = ${show(h)} m</b></p>` }));
+    }
+    const hU = Math.random() < 0.5 ? 'ft' : 'm'; const hG = hU === 'ft' ? R(3, 60) : rnd(1, 40, 1); const hS = toSI(hG, hU); const v = Math.sqrt(2 * G * hS);
+    const steps = [];
+    if (hU === 'ft') steps.push(numStep('Conversión', `Convierte <b>${fmt(hG)} pies</b> a metros (1 m = 3.281 ft).`, hS, 'm', [{ v: hG * 3.281, err: 'F_DIR' }], `${fmt(hG)} ÷ 3.281 = ${show(hS)} m`));
+    steps.push(mcStep('Fórmula', 'Para la velocidad con que llega al suelo, conociendo la altura:', ['v = √(2 · g · h)', 'v = 2 · g · h', 'v = g · h', 'v = ' + frac('h', 'g')], [null, 'F_SQRT', 'F_CL2', 'F_CL_DESP'], 'Dos por g por h, y luego raíz cuadrada.'));
+    steps.push(numStep('Sustitución', `Calcula lo de adentro de la raíz: 2 × 9.81 × ${show(hS)}`, 2 * G * hS, '', [{ v: G * hS, err: 'F_CL2' }], `= ${show(2 * G * hS)}`));
+    steps.push(numStep('Resultado', `Saca la raíz cuadrada: v = √${show(2 * G * hS)} (m/s)`, v, 'm/s', [{ v: 2 * G * hS, err: 'F_SQRT' }, { v: (2 * G * hS) / 2, err: 'F_SQRT' }], `v = ${show(v)} m/s`));
+    return stepsItem(`<p><span class="tag">Paso a paso</span></p><p>Se deja caer ${pick(CL_OBJ)} desde ${fmt(hG)} ${hU === 'ft' ? 'pies' : 'metros'} de altura. ¿Con qué velocidad llega al suelo?</p>`, steps, v, 'm/s',
+      sol({ datos: `<p>g = 9.81 m/s²<br>h = ${fmt(hG)} ${hU}</p>`, formula: '<p class="mono">v = √(2 · g · h)</p>', sust: `<p class="mono">v = √((2)(9.81)(${show(hS)}))</p>`, res: `<p><b>v = ${show(v)} m/s</b></p>` }));
+  }
+
   /* ---------- registro ---------- */
   const SUBS = {
     f_r3: { topic: 'f_regla3', name: 'Regla de tres', gen: genR3 },
@@ -413,12 +753,32 @@
     f_ta: { topic: 'f_acel', name: 'Tiempo con aceleración', gen: () => genAccel('t') },
     f_ond_conc: { topic: 'f_ondas', name: 'Conceptos de ondas', gen: genOndConc },
     f_ond_tf: { topic: 'f_ondas', name: 'Frecuencia y periodo', gen: genOndTF },
-    f_ond_snd: { topic: 'f_ondas', name: 'Velocidad del sonido', gen: genOndSnd }
+    f_ond_snd: { topic: 'f_ondas', name: 'Velocidad del sonido', gen: genOndSnd },
+    // Periodo 2
+    f_nw_f: { topic: 'f_newton', name: 'Calcular la fuerza', gen: genNwF },
+    f_nw_m: { topic: 'f_newton', name: 'Calcular la masa', gen: genNwM },
+    f_nw_a: { topic: 'f_newton', name: 'Calcular la aceleración', gen: genNwA },
+    f_nw_2: { topic: 'f_newton', name: 'Problemas en dos pasos', gen: genNw2 },
+    f_peso: { topic: 'f_newton', name: 'Masa y peso', gen: genPeso },
+    f_cl_v: { topic: 'f_caida', name: 'Velocidad con el tiempo', gen: genClV },
+    f_cl_t: { topic: 'f_caida', name: 'Tiempo con la velocidad', gen: genClT },
+    f_cl_h: { topic: 'f_caida', name: 'Altura con el tiempo', gen: genClH },
+    f_cl_vh: { topic: 'f_caida', name: 'Velocidad con la altura', gen: genClVh },
+    f_cl_th: { topic: 'f_caida', name: 'Tiempo con la altura', gen: genClTh },
+    f_cl_2: { topic: 'f_caida', name: 'Problemas en dos pasos', gen: genCl2 },
+    f_desp_nw: { topic: 'f_despeje', name: 'Despeje: F = m · a', gen: genDespNw },
+    f_desp_cl: { topic: 'f_despeje', name: 'Fórmulas de caída libre', gen: genDespCl },
+    f_round: { topic: 'f_redondeo', name: 'Redondear', gen: genRound },
+    f_nw_conc: { topic: 'f_leyes', name: 'Leyes de Newton, masa y peso', gen: genNwConc },
+    f_escvec: { topic: 'f_leyes', name: 'Escalares y vectores', gen: genEscVec },
+    f_g_nw: { topic: 'f_newton', name: 'Paso a paso: segunda ley', gen: genGuidedNw, guided: true },
+    f_g_cl: { topic: 'f_caida', name: 'Paso a paso: caída libre', gen: genGuidedCl, guided: true }
   };
-  const DIAG = ['f_r3', 'f_hmin', 'f_fu', 'f_desp_vdt', 'f_desp_acel', 'f_v', 'f_t', 'f_d', 'f_a', 'f_vf'];
-  const SIM = { f_conv: ['f_r3', 'f_hmin', 'f_fu', 'f_fu'], f_vel: ['f_v', 'f_d', 'f_t', 'f_t'], f_acel: ['f_a', 'f_vf', 'f_vi', 'f_ta'] };
+  // Periodo 2: segunda ley y caída libre
+  const DIAG = ['f_nw_conc', 'f_desp_nw', 'f_nw_f', 'f_nw_m', 'f_nw_2', 'f_round', 'f_cl_v', 'f_cl_h', 'f_cl_vh', 'f_escvec'];
+  const SIM = { f_newton: ['f_nw_f', 'f_nw_m', 'f_nw_a', 'f_nw_2', 'f_nw_2', 'f_peso'], f_caida: ['f_cl_v', 'f_cl_t', 'f_cl_h', 'f_cl_vh', 'f_cl_2'], f_leyes: ['f_nw_conc', 'f_nw_conc', 'f_escvec', 'f_escvec'] };
 
   global.Brujula.addExercises('fis', { ERR, SUBS });
   global.Brujula.subject('fis', { diag: DIAG, sim: SIM });
-  global.FisKit = { show, U, toSI, fromSI, FU, fuChainHTML, frac, sol, convLine };
+  global.FisKit = { show, U, toSI, fromSI, FU, fuChainHTML, frac, sol, convLine, trunc, G, numCheck };
 })(typeof window !== 'undefined' ? window : globalThis);

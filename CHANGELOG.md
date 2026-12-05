@@ -4,6 +4,35 @@ Todos los cambios relevantes de Brújula. El formato sigue [Keep a Changelog](ht
 
 Para publicar una versión: sube todo el contenido de la carpeta y comprueba en **Más** que aparezca el número de versión nuevo. Si no aparece, cierra la app y vuelve a abrirla.
 
+## [3.3.0] — 2026-12-05
+
+Física, periodo 2: **segunda ley de Newton** y **caída libre**, a partir del cuaderno (5 nov al 4 dic). Parcial con fecha por confirmar.
+
+### Agregado
+- **Temas del parcial:**
+  - *Segunda ley de Newton*: calcular F, m y a; masa en libras (1 lb = 0.454 kg); problemas en dos pasos (primero a = (vf − vi) ÷ t con km/h, mi/h y minutos, luego F = m · a); masa y peso (w = m · g).
+  - *Caída libre*: v = g · t, t = v ÷ g, h = g · t² ÷ 2, v = √(2gh) y t = √(2h ÷ g), con km/h y pies; problemas en dos pasos como los del cuaderno.
+- **Bases nuevas:**
+  - *Leyes de Newton, masa y peso*: primera ley (inercia), qué dice la segunda, masa contra peso, magnitudes escalares y vectoriales, distancia contra desplazamiento.
+  - *Redondear al final*: redondear (no recortar) y solo al final.
+- **Despejes:** se agregan F = m · a y las fórmulas de caída libre.
+- **Modo paso a paso** (núcleo, tipo `steps`): el problema se resuelve por partes (datos, conversiones, fórmula, sustitución, resultado). Cada paso se revisa al momento; tras dos intentos muestra la respuesta y sigue. Cuenta como correcto si todos los pasos salieron a la primera. Acceso desde el tema, desde Práctica y desde el plan.
+- **Errores combinados:** reconoce cuando la respuesta sale de dos errores a la vez (por ejemplo, unidades sin convertir y olvidar vi) y explica los dos.
+- 13 errores nuevos: fuerza dividida, despeje de F = m · a, libras, velocidad en lugar de aceleración, masa contra peso, cuadrado de t, faltó ÷ 2, faltó la raíz, faltó el 2, despeje de caída libre, recortar en lugar de redondear, conceptos de Newton y escalar/vectorial.
+- Si recorta decimales en medio de la cuenta (2.997 → 2.99) pero el resultado queda cerca, se acepta con una nota para redondear al final.
+- 18 explicaciones nuevas en los cuatro enfoques y videos por subtema (búsquedas).
+- Detective: 10 casos nuevos; pesan más que los del periodo anterior.
+- Laboratorio: *Empuja el carrito* (fuerza, masa y aceleración) y *Suelta la piedra* (posición, velocidad y altura cada medio segundo).
+- Diagnóstico de 10, simulacro de 15 y plan en 4 sesiones.
+
+### Cambiado
+- Factor unitario y Aceleración pasan a **bases** (los problemas de dos pasos las usan).
+- Velocidad, distancia y tiempo, y Ondas y sonido, pasan a la sección plegable **Del periodo anterior** (siguen disponibles para repasar).
+- Fecha del examen: si no hay fecha, se muestra una nota (“fecha por confirmar”).
+- El plan solo marca como hecho lo realizado desde que empezó el periodo (`periodStart`).
+- En **Más**, el simulacro muestra su número real de ejercicios.
+- Caché del service worker: `brujula-v3.3.0`.
+
 ## [3.2.1] — 2026-11-09
 
 ### Corregido
