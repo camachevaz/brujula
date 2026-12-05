@@ -136,7 +136,7 @@
   window.addEventListener('hashchange', render);
 
   /* Si algo falla, mostrarlo en pantalla en lugar de dejarla en blanco */
-  const VERSION = '3.4.0';
+  const VERSION = '3.4.1';
   function showError(err, where) {
     try { console.error(err); } catch (e) { }
     const main = $('#main'); if (!main) return;
@@ -162,6 +162,7 @@
     const [k, topic] = key.split(':');
     if (k === 'lens') return Object.values(d.ratings).some((r) => r.topic === topic) || Object.keys(d.views).some((id) => (Content.lens(id) || {}).topic === topic);
     if (k === 'prac') return d.attempts.filter((a) => a.topic === topic && a.mode === 'practica').length >= 8;
+    if (k === 'lab') return (Store.d.views['lab:' + topic] || 0) > 0;
     if (k === 'guia') return d.attempts.filter((a) => a.topic === topic && a.mode === 'guiado').length >= 3;
     return false;
   }

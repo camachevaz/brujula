@@ -395,7 +395,7 @@
         },
         {
           id: 'ley-peso', kind: 'patron', title: 'Masa y peso',
-          html: `<table class="tbl"><tr><th></th><th>Masa</th><th>Peso</th></tr><tr><td>¿Qué es?</td><td>Cuánta materia tiene</td><td>La fuerza con que la Tierra lo jala</td></tr><tr><td>Unidad</td><td>kg</td><td>N</td></tr><tr><td>¿Cambia en la Luna?</td><td>No</td><td>Sí (la Luna jala menos)</td></tr><tr><td>Fórmula</td><td>—</td><td class="mono">w = m · g</td></tr></table>
+          html: `<table class="tbl"><tr><th></th><th>Masa</th><th>Peso</th></tr><tr><td>¿Qué es?</td><td>Cuánta materia tiene</td><td>La fuerza con que la Tierra lo jala</td></tr><tr><td>Unidad</td><td>kg</td><td>N</td></tr><tr><td>¿Cambia en la Luna?</td><td>No</td><td>Sí (la Luna jala menos)</td></tr><tr><td>Fórmula</td><td>no tiene</td><td class="mono">w = m · g</td></tr></table>
 <p>Una persona de 50 kg tiene 50 kg en la Tierra y en la Luna. Pero pesa 490.5 N en la Tierra y solo unos 81 N en la Luna.</p>`
         },
         {
@@ -477,9 +477,9 @@
   ];
 
   const PLAN = [
-    { day: 'Sesión 1', items: [{ t: 'Diagnóstico corto', href: '#/diagnostico', key: 'diag' }, { t: 'Leyes de Newton: explicaciones', href: '#/tema/f_leyes', key: 'lens:f_leyes' }, { t: 'Segunda ley: explicaciones', href: '#/tema/f_newton', key: 'lens:f_newton' }, { t: 'Practicar la segunda ley', href: '#/practica/f_newton', key: 'prac:f_newton' }] },
+    { day: 'Sesión 1', items: [{ t: 'Diagnóstico corto', href: '#/diagnostico', key: 'diag' }, { t: 'Leyes de Newton: explicaciones', href: '#/tema/f_leyes', key: 'lens:f_leyes' }, { t: 'Segunda ley: explicaciones', href: '#/tema/f_newton', key: 'lens:f_newton' }, { t: 'Laboratorio: Empuja el carrito', href: '#/lab/f_carrito', key: 'lab:f_carrito' }, { t: 'Practicar la segunda ley', href: '#/practica/f_newton', key: 'prac:f_newton' }] },
     { day: 'Sesión 2', items: [{ t: 'Problemas en dos pasos, paso a paso', href: '#/guiado/f_newton', key: 'guia:f_newton' }, { t: 'Redondear al final', href: '#/tema/f_redondeo', key: 'lens:f_redondeo' }, { t: 'Detective de errores', href: '#/detective', key: 'det' }] },
-    { day: 'Sesión 3', items: [{ t: 'Caída libre: explicaciones', href: '#/tema/f_caida', key: 'lens:f_caida' }, { t: 'Caída libre, paso a paso', href: '#/guiado/f_caida', key: 'guia:f_caida' }, { t: 'Practicar caída libre', href: '#/practica/f_caida', key: 'prac:f_caida' }] },
+    { day: 'Sesión 3', items: [{ t: 'Caída libre: explicaciones', href: '#/tema/f_caida', key: 'lens:f_caida' }, { t: 'Laboratorio: Suelta la piedra', href: '#/lab/f_caida', key: 'lab:f_caida' }, { t: 'Caída libre, paso a paso', href: '#/guiado/f_caida', key: 'guia:f_caida' }, { t: 'Practicar caída libre', href: '#/practica/f_caida', key: 'prac:f_caida' }] },
     { day: 'Sesión 4', items: [{ t: 'Repaso de mis errores', href: '#/practica/errores', key: 'rep' }, { t: 'Simulacro de examen', href: '#/simulacro', key: 'sim' }] }
   ];
 

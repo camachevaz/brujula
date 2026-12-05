@@ -4,7 +4,12 @@ Todos los cambios relevantes de Brújula. El formato sigue [Keep a Changelog](ht
 
 Para publicar una versión: sube todo el contenido de la carpeta y comprueba en **Más** que aparezca el número de versión nuevo. Si no aparece, cierra la app y vuelve a abrirla.
 
-## [3.4.0] — 2026-12-05
+## [3.4.1] · 2026-12-05
+
+### Cambiado
+- Los laboratorios entran al **plan** de cada materia (dos por materia) y se palomean solos al abrirlos. En el periodo 1 casi no se usaron.
+
+## [3.4.0] · 2026-12-05
 
 Periodo 2 completo para las vacaciones: **Matemáticas** y **Grammar** se suman a la Física de la 3.3.0. Exámenes del trimestre: del 23 de febrero al 4 de marzo.
 
@@ -37,7 +42,7 @@ Periodo 2 completo para las vacaciones: **Matemáticas** y **Grammar** se suman 
 - Los temas del periodo 1 de Matemáticas y Grammar pasan a *Del periodo anterior*.
 - Caché del service worker: `brujula-v3.4.0`.
 
-## [3.3.0] — 2026-12-05
+## [3.3.0] · 2026-12-05
 
 Física, periodo 2: **segunda ley de Newton** y **caída libre**, a partir del cuaderno (5 nov al 4 dic). Parcial con fecha por confirmar.
 
@@ -66,13 +71,13 @@ Física, periodo 2: **segunda ley de Newton** y **caída libre**, a partir del c
 - En **Más**, el simulacro muestra su número real de ejercicios.
 - Caché del service worker: `brujula-v3.3.0`.
 
-## [3.2.1] — 2026-11-09
+## [3.2.1] · 2026-11-09
 
 ### Corregido
 - Detective de Grammar: un caso podía decir “Mike did her homework”. Ahora usa complementos sin pronombre de género.
 - Caché del service worker: `brujula-v3.2.1`.
 
-## [3.2.0] — 2026-11-09
+## [3.2.0] · 2026-11-09
 
 Nueva asignatura: **Grammar** (inglés), a partir de los apuntes del cuaderno. Examen: jueves 12 de noviembre.
 
@@ -91,13 +96,13 @@ Nueva asignatura: **Grammar** (inglés), a partir de los apuntes del cuaderno. E
 ### Cambiado
 - Caché del service worker: `brujula-v3.2.0`.
 
-## [3.1.1] — 2026-11-04
+## [3.1.1] · 2026-11-04
 
 ### Corregido
 - **Sonidos de fondo con altibajos.** Cada ruido era un fragmento corto (6 a 12 s) que se repetía en bucle: en cada unión el volumen bajaba casi 2 dB y la repetición se oía como un vaivén. Ahora el ruido se genera en tiempo real (AudioWorklet), sin fragmentos que se repitan: el volumen del ruido blanco varía menos de 0.2 dB. En navegadores sin AudioWorklet se usa un fragmento de 24 s (40 s las olas) con una unión que no baja el volumen.
 - Caché del service worker: `brujula-v3.1.1`.
 
-## [3.1.0] — 2026-11-04
+## [3.1.0] · 2026-11-04
 
 ### Agregado
 - **Enfoque** (botón con audífonos arriba a la derecha, o Más → Enfoque y sonidos):
@@ -114,19 +119,19 @@ Nueva asignatura: **Grammar** (inglés), a partir de los apuntes del cuaderno. E
 ### Cambiado
 - Caché del service worker: `brujula-v3.1.0`.
 
-## [3.0.1] — 2026-11-03
+## [3.0.1] · 2026-11-03
 
 ### Cambiado
 - Física: el plan termina el **miércoles**. Se quitó el día del examen (jueves) porque las clases empiezan temprano y no hay tiempo de estudiar antes; así el plan no se siente como una tarea pendiente. El Detective y el Repaso de mis errores siguen disponibles en Práctica.
 - Caché del service worker: `brujula-v3.0.1`.
 
-## Herramientas — 2026-11-03
+## Herramientas · 2026-11-03
 La app no cambia (sigue siendo 3.0.0); solo `tools/repo.ps1`.
 - **Publicar en main** (opción 8 / `repo.bat publicar`): lleva la rama actual a `main`, integra antes lo que `main` tenga y no fuerza; ofrece dejar la carpeta en `main`.
 - **Sesión de GitHub** (opción 7 / `repo.bat sesion`): cambiar entre cuentas ya iniciadas, iniciar sesión con otra o cerrar sesión. El autor de los cambios sigue a la cuenta activa.
 - **Estado** muestra la cuenta de GitHub y el autor. *Conectar a otro repositorio* pasa a la opción 9.
 
-## [3.0.0] — 2026-11-02
+## [3.0.0] · 2026-11-02
 
 Versión modular: un núcleo común y una carpeta por asignatura. Primera asignatura nueva: **Física**.
 
@@ -159,7 +164,7 @@ Versión modular: un núcleo común y una carpeta por asignatura. Primera asigna
 ### Migración
 - No se borra nada. Los intentos, simulacros y diagnóstico anteriores se asignan a **Matemáticas** al cargar. Un dispositivo con avance previo queda con Matemáticas activa y ve el aviso para agregar Física.
 
-## [2.0.1] — 2026-11-01
+## [2.0.1] · 2026-11-01
 
 ### Corregido
 - **Detective de errores: la pregunta era ambigua.** Cuando un paso está mal, los pasos siguientes arrastran el error y también se ven mal, así que varias opciones parecían correctas, pero la app solo aceptaba una. Ahora:
@@ -169,7 +174,7 @@ Versión modular: un núcleo común y una carpeta por asignatura. Primera asigna
   - El puntaje separa lo encontrado **a la primera** de lo encontrado **con pista**. La barra de progreso usa naranja para “con pista”.
 - Panel del tutor: la sección de Detective muestra los aciertos a la primera y los que fueron con pista.
 
-## [2.0.0] — 2026-10-31
+## [2.0.0] · 2026-10-31
 
 Fase 2. Hay más formas de explicar cada tema y la app mide cuáles le funcionan a la alumna.
 
@@ -207,7 +212,7 @@ Fase 2. Hay más formas de explicar cada tema y la app mide cuáles le funcionan
 - El tooltip de la gráfica ya no se sale de la pantalla en celular.
 - La tabla de posiciones de *¿En qué casilla cae…?* cabe completa en pantallas de 360 px.
 
-## [1.0.2] — 2026-10-31
+## [1.0.2] · 2026-10-31
 
 ### Agregado
 - Pantalla "Algo salió mal": cuando falla algo, muestra el error, la versión y el navegador en lugar de dejar la pantalla en blanco.
@@ -223,7 +228,7 @@ Fase 2. Hay más formas de explicar cada tema y la app mide cuáles le funcionan
 ### Conocido
 - Hubo un reporte de pantalla en blanco al abrir el Diagnóstico desde el plan que no se ha podido reproducir. La pantalla de error de esta versión permite diagnosticarlo.
 
-## [1.0.0] — 2026-10-30
+## [1.0.0] · 2026-10-30
 
 Fase 1. Primera versión, enfocada en el examen del martes 3 de noviembre.
 

@@ -1,4 +1,4 @@
-/* Brújula · Grammar — periodo 2: pronombres (sujeto, objeto, reflexivos), countable / uncountable,
+/* Brújula · Grammar: periodo 2: pronombres (sujeto, objeto, reflexivos), countable / uncountable,
    cantidades (a bottle of…), some / any / a / no, a few / a little, much / many. */
 (function (global) {
   'use strict';

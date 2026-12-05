@@ -1,4 +1,4 @@
-/* Brújula · Matemáticas — laboratorio del periodo 2: cuadrados, transportador y constructor de triángulos */
+/* Brújula · Matemáticas: laboratorio del periodo 2: cuadrados, transportador y constructor de triángulos */
 (function (global) {
   'use strict';
   const f = (n) => Gen.fmt(n); const r2 = (x) => Gen.round(x, 2);

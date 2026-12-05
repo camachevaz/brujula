@@ -1,4 +1,4 @@
-/* Brújula · Matemáticas — periodo 2: temas, explicaciones, plan de vacaciones */
+/* Brújula · Matemáticas: periodo 2: temas, explicaciones, plan de vacaciones */
 (function () {
   'use strict';
   const s = (e) => '<sup>' + e + '</sup>';
@@ -221,9 +221,9 @@
   Brujula.addTopics('mat', TOPICS);
 
   const PLAN = [
-    { day: 'Sesión 1', items: [{ t: 'Diagnóstico corto', href: '#/diagnostico', key: 'diag' }, { t: 'Cuadrados perfectos', href: '#/tema/cuadrados', key: 'lens:cuadrados' }, { t: 'Raíz cuadrada: explicaciones', href: '#/tema/raiz', key: 'lens:raiz' }] },
+    { day: 'Sesión 1', items: [{ t: 'Diagnóstico corto', href: '#/diagnostico', key: 'diag' }, { t: 'Cuadrados perfectos', href: '#/tema/cuadrados', key: 'lens:cuadrados' }, { t: 'Raíz cuadrada: explicaciones', href: '#/tema/raiz', key: 'lens:raiz' }, { t: 'Laboratorio: Arma el cuadrado', href: '#/lab/cuadrado', key: 'lab:cuadrado' }] },
     { day: 'Sesión 2', items: [{ t: 'El método de la raíz, paso a paso', href: '#/guiado/raiz', key: 'guia:raiz' }, { t: 'Practicar raíz cuadrada', href: '#/practica/raiz', key: 'prac:raiz' }] },
-    { day: 'Sesión 3', items: [{ t: 'Ángulos y transportador', href: '#/tema/angulos', key: 'lens:angulos' }, { t: 'Practicar ángulos', href: '#/practica/angulos', key: 'prac:angulos' }, { t: 'Triángulos: explicaciones', href: '#/tema/triangulos', key: 'lens:triangulos' }, { t: 'Practicar triángulos', href: '#/practica/triangulos', key: 'prac:triangulos' }] },
+    { day: 'Sesión 3', items: [{ t: 'Ángulos y transportador', href: '#/tema/angulos', key: 'lens:angulos' }, { t: 'Laboratorio: Transportador', href: '#/lab/transportador', key: 'lab:transportador' }, { t: 'Practicar ángulos', href: '#/practica/angulos', key: 'prac:angulos' }, { t: 'Triángulos: explicaciones', href: '#/tema/triangulos', key: 'lens:triangulos' }, { t: 'Laboratorio: Constructor de triángulos', href: '#/lab/constructor', key: 'lab:constructor' }, { t: 'Practicar triángulos', href: '#/practica/triangulos', key: 'prac:triangulos' }] },
     { day: 'Sesión 4', items: [{ t: 'Área y perímetro: explicaciones', href: '#/tema/area', key: 'lens:area' }, { t: 'Practicar área y perímetro', href: '#/practica/area', key: 'prac:area' }, { t: 'Detective de errores', href: '#/detective', key: 'det' }] },
     { day: 'Sesión 5', items: [{ t: 'Refuerzo: monomios y exponentes negativos', href: '#/practica/monomios', key: 'prac:monomios' }, { t: 'Repaso de mis errores', href: '#/practica/errores', key: 'rep' }, { t: 'Simulacro de examen', href: '#/simulacro', key: 'sim' }] }
   ];

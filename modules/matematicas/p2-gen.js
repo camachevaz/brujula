@@ -1,4 +1,4 @@
-/* Brújula · Matemáticas — periodo 2: raíz cuadrada, ángulos, triángulos, área y perímetro,
+/* Brújula · Matemáticas: periodo 2: raíz cuadrada, ángulos, triángulos, área y perímetro,
    y refuerzo del examen 1 (exponentes negativos y monomios con coeficiente). */
 (function (global) {
   'use strict';

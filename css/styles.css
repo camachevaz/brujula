@@ -451,3 +451,4 @@ svg.fig.prot { max-width: 380px; }
 .qgrid > div { border: 1px solid var(--line); border-radius: var(--r-sm); padding: .4rem .6rem; background: var(--surface-2); }
 .qgrid h4 { margin: 0 0 .2rem; font-size: .85rem; color: var(--muted); }
 .seg.wrap { flex-wrap: wrap; }
+.gs-mc .opt { font-family: var(--font); font-size: .95rem; padding: .55rem .6rem; min-height: 0; }

@@ -1,4 +1,4 @@
-/* Brújula · Grammar — periodo 2: temas, explicaciones, plan de vacaciones, Detective y laboratorio */
+/* Brújula · Grammar: periodo 2: temas, explicaciones, plan de vacaciones, Detective y laboratorio */
 (function (global) {
   'use strict';
   const { pick } = global.Kit; const K = global.GraKit;
@@ -107,11 +107,11 @@
         {
           id: 'g-few-tabla', kind: 'paso', title: 'Contable o no: elige la palabra',
           html: `<ol><li>Mira el sustantivo: ¿se puede contar? (${en('questions, books')} sí; ${en('time, water, money')} no)</li><li>Elige:</li></ol>
-<table class="tbl"><tr><th></th><th>Countable (plural)</th><th>Uncountable</th></tr><tr><td>poquito</td><td lang="en"><b>a few</b> questions</td><td lang="en"><b>a little</b> time</td></tr><tr><td>mucho</td><td lang="en"><b>many</b> books</td><td lang="en"><b>much</b> money</td></tr><tr><td>¿cuánto?</td><td lang="en">How <b>many</b> students?</td><td lang="en">How <b>much</b> water?</td></tr><tr><td>varios</td><td lang="en"><b>several</b> apples</td><td>—</td></tr></table>`
+<table class="tbl"><tr><th></th><th>Countable (plural)</th><th>Uncountable</th></tr><tr><td>poquito</td><td lang="en"><b>a few</b> questions</td><td lang="en"><b>a little</b> time</td></tr><tr><td>mucho</td><td lang="en"><b>many</b> books</td><td lang="en"><b>much</b> money</td></tr><tr><td>¿cuánto?</td><td lang="en">How <b>many</b> students?</td><td lang="en">How <b>much</b> water?</td></tr><tr><td>varios</td><td lang="en"><b>several</b> apples</td><td>no se usa</td></tr></table>`
         },
         {
           id: 'g-some-historia', kind: 'historia', title: 'Revisando la alacena',
-          html: `<p>${en('Mónica: Let\'s go shopping. Is there <b>any</b> milk?')}</p><p>${en('Stephen: No, there isn\'t <b>any</b> milk, but there are <b>some</b> eggs.')}</p><p>${en('Mónica: How <b>many</b> eggs?')} — ${en('Stephen: Only <b>a few</b>. And there is <b>a little</b> bread.')}</p><p>${en('Mónica: OK, we need a carton of milk and a loaf of bread.')}</p>
+          html: `<p>${en('Mónica: Let\'s go shopping. Is there <b>any</b> milk?')}</p><p>${en('Stephen: No, there isn\'t <b>any</b> milk, but there are <b>some</b> eggs.')}</p><p>${en('Mónica: How <b>many</b> eggs?')}</p><p>${en('Stephen: Only <b>a few</b>. And there is <b>a little</b> bread.')}</p><p>${en('Mónica: OK, we need a carton of milk and a loaf of bread.')}</p>
 <p>Fíjate: <b>any</b> en la pregunta y en el negativo; <b>some</b> en el afirmativo; <b>a few</b> con eggs (se cuentan), <b>a little</b> con bread (no se cuenta).</p>`
         }
       ],
@@ -191,9 +191,9 @@
   Brujula.addLabs('gra', LAB);
 
   const PLAN = [
-    { day: 'Sesión 1', items: [{ t: 'Diagnóstico corto', href: '#/diagnostico', key: 'diag' }, { t: 'Subject and object pronouns', href: '#/tema/g_pron', key: 'lens:g_pron' }, { t: 'Practicar pronombres', href: '#/practica/g_pron', key: 'prac:g_pron' }] },
+    { day: 'Sesión 1', items: [{ t: 'Diagnóstico corto', href: '#/diagnostico', key: 'diag' }, { t: 'Subject and object pronouns', href: '#/tema/g_pron', key: 'lens:g_pron' }, { t: 'Laboratorio: Tabla de pronombres', href: '#/lab/g_pronombres', key: 'lab:g_pronombres' }, { t: 'Practicar pronombres', href: '#/practica/g_pron', key: 'prac:g_pron' }] },
     { day: 'Sesión 2', items: [{ t: 'Reflexive pronouns', href: '#/tema/g_refl', key: 'lens:g_refl' }, { t: 'Practicar reflexivos', href: '#/practica/g_refl', key: 'prac:g_refl' }] },
-    { day: 'Sesión 3', items: [{ t: 'Countable and uncountable', href: '#/tema/g_count', key: 'lens:g_count' }, { t: 'Practicar cantidades', href: '#/practica/g_count', key: 'prac:g_count' }] },
+    { day: 'Sesión 3', items: [{ t: 'Countable and uncountable', href: '#/tema/g_count', key: 'lens:g_count' }, { t: 'Laboratorio: La lista del súper', href: '#/lab/g_super', key: 'lab:g_super' }, { t: 'Practicar cantidades', href: '#/practica/g_count', key: 'prac:g_count' }] },
     { day: 'Sesión 4', items: [{ t: 'Some, any, a few, a little', href: '#/tema/g_quant', key: 'lens:g_quant' }, { t: 'Practicar some / any', href: '#/practica/g_quant', key: 'prac:g_quant' }, { t: 'Detective de errores', href: '#/detective', key: 'det' }] },
     { day: 'Sesión 5', items: [{ t: 'Repaso de mis errores', href: '#/practica/errores', key: 'rep' }, { t: 'Simulacro de examen', href: '#/simulacro', key: 'sim' }] }
   ];
