@@ -33,9 +33,9 @@ js/core/sound.js      sonidos de fondo generados con Web Audio (ruidos, lluvia, 
 js/core/loader.js     lee modules/modules.json, carga cada asignatura y arranca la app
 js/app.js             la app (rutas, práctica, diagnóstico, simulacro, panel, informe, respaldo)
 modules/modules.json  lista de asignaturas y sus archivos (en orden de carga)
-modules/matematicas/  gen.js · content.js · content-f2.js · detective.js · lab.js
+modules/matematicas/  gen.js · p2-gen.js · content.js · content-f2.js · p2-content.js · detective.js · lab.js · p2-lab.js
 modules/fisica/       gen.js · content.js · detective.js · lab.js
-modules/grammar/      gen.js · content.js · detective.js · lab.js
+modules/grammar/      gen.js · p2-gen.js · content.js · detective.js · lab.js · p2-content.js
 sw.js                 caché sin conexión (precarga el núcleo y todo lo listado en modules.json)
 probar.bat            servidor local para probar
 repo.bat, tools/      sincronización con GitHub
@@ -53,8 +53,8 @@ repo.bat, tools/      sincronización con GitHub
    Brujula.addExercises('qui', { ERR: { Q_...: {t, m, lens} }, SUBS: { q_...: { topic, name, gen } } });
    Brujula.subject('qui', { diag: [...subs], sim: { tema: [...subs] } });
    // content.js
-   Brujula.subject('qui', { name, short, grade, summary, exam: { date: 'AAAA-MM-DD', label }, examTopics: [...], plan: [...] });
-   Brujula.addTopics('qui', [ { id, kind: 'tema'|'fund'|'extra', title, summary, prereq, subs, lab, lenses, videos } ]);
+   Brujula.subject('qui', { name, short, grade, summary, exam: { date: 'AAAA-MM-DD', label } /* o { date: null, label, when: 'fecha por confirmar' } */, examTopics: [...], periodStart: 'AAAA-MM-DD', planTitle, plan: [...] });
+   Brujula.addTopics('qui', [ { id, kind: 'tema'|'fund'|'extra'|'repaso', title, summary, prereq, subs, guided: [...subs paso a paso], lab, lenses, videos } ]);
    // opcionales
    Brujula.subject('qui', { detective: { make } });   // detective.js
    Brujula.addLabs('qui', { q_algo: { title, topic, desc, mount(el) {} } });   // lab.js
@@ -68,3 +68,10 @@ Cada ejercicio generado devuelve `{ type: 'num'|'exp'|'nc'|'mc'|'txt', prompt, a
 - Cada intento guarda `subject`. Los datos anteriores a la v3 se asignan a Matemáticas al cargar.
 - Cada dispositivo elige sus asignaturas en **Más → Mis asignaturas**. Ocultar una no borra su avance.
 - Enfoque: `focus` guarda las sesiones (`{t, end, min, plan, done, subject}`), `focusNow` el bloque en curso y los intentos hechos durante un bloque llevan `focus: 1`.
+
+## Nuevo periodo
+Al empezar un periodo: los temas anteriores pasan a `kind: 'repaso'` (sección plegable *Del periodo anterior*), se definen los temas nuevos, `examTopics`, `diag`, `sim`, el `plan` y `periodStart` (el plan solo cuenta lo hecho desde esa fecha). Los archivos `p2-*.js` muestran cómo hacerlo sin tocar los del periodo 1.
+
+## Tipos de ejercicio
+`num`, `exp` (exponentes), `nc` (notación científica), `mono` (coeficiente + exponentes), `mc` (opción múltiple), `txt` (huecos para escribir) y `steps` (paso a paso: cada paso es `num` o `mc` y se revisa al momento).
+Un error puede ser combinado (`'A+B'`) cuando la respuesta sale de dos errores a la vez; se registra en `Gen.ERR` con los dos mensajes.

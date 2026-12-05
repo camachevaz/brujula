@@ -4,6 +4,39 @@ Todos los cambios relevantes de Brújula. El formato sigue [Keep a Changelog](ht
 
 Para publicar una versión: sube todo el contenido de la carpeta y comprueba en **Más** que aparezca el número de versión nuevo. Si no aparece, cierra la app y vuelve a abrirla.
 
+## [3.4.0] — 2026-12-05
+
+Periodo 2 completo para las vacaciones: **Matemáticas** y **Grammar** se suman a la Física de la 3.3.0. Exámenes del trimestre: del 23 de febrero al 4 de marzo.
+
+### Agregado: Matemáticas
+- **Temas del trimestre:**
+  - *Raíz cuadrada*: método por periodos (exacta y con 1 o 2 decimales), aproximación por promedios y problemas (cercar un terreno, filas de un mosaico, sala cuadrada de igual área).
+  - *Ángulos y transportador*: clasificación y lectura del transportador con sus dos escalas (se dibuja en cada ejercicio).
+  - *Triángulos*: por lados y por ángulos, si existe o no (desigualdad), el ángulo que falta y ángulos con x (12x = 180).
+  - *Área y perímetro*: triángulo, rectángulo, cuadrado, trapecio, pentágono con apotema y círculo (π = 3.1416), con figura; y el dato que falta.
+- **Base nueva:** *Cuadrados perfectos* (tabla, cuadrado de un decimal, exacta o aproximada).
+- **Refuerzo del examen 1** (en *Del periodo anterior*): *Monomios y exponentes negativos*, con exponentes negativos en los datos (x⁻¹² ÷ x⁻²) y monomios con coeficiente. La suma y resta en notación científica ahora también usa exponentes negativos.
+- **Paso a paso del método de la raíz**: periodos, primera cifra, bajar, duplicar, buscar la cifra, restar.
+- Núcleo: tipo de ejercicio `mono` (coeficiente con signo + exponente de cada letra).
+- 28 errores nuevos (raíz como mitad, una cifra del método, falta el perímetro, otra escala del transportador, 360° en vez de 180°, área contra perímetro, faltó ÷ 2, diámetro contra radio, coeficientes sumados, etc.) y combinaciones de coeficiente + exponente.
+- Detective: 11 casos nuevos, entre ellos los errores reales del cuaderno (√5776 y √46225, cerca de 961 m²).
+- Laboratorio: *Arma el cuadrado*, *Transportador* y *Constructor de triángulos* (arcos de compás, existencia, clasificación y suma de 180°).
+- 19 explicaciones nuevas, diagnóstico de 12, simulacro de 15 y plan de vacaciones en 5 sesiones.
+
+### Agregado: Grammar
+- **Temas del trimestre:** *Subject and object pronouns*, *Reflexive pronouns*, *Countable and uncountable* (los 5 grupos del cuaderno, recipientes, porciones y medidas, plurales como two loaves of bread) y *Some, any, a few, a little* (con a, no, much, many y la tabla de There is / There are).
+- 9 tipos de ejercicio y 14 errores nuevos (sujeto contra objeto, himselves / theirselves, -self contra -selves, me en vez de myself, recipiente equivocado, plural en el lugar equivocado, some / any, no, a few / a little, much / many).
+- Detective: 8 casos nuevos. Laboratorio: *Tabla de pronombres* y *La lista del súper*.
+- 11 explicaciones nuevas, diagnóstico de 10, simulacro de 15 y plan de vacaciones en 5 sesiones.
+
+### Corregido (por lo que mostró el respaldo)
+- Grammar: la pista del verbo ya no se ve como parte de la oración. Ahora es una etiqueta (“verbo: speak”) y, si se escribe todo menos el verbo, avisa **Falta el verbo**.
+- Grammar: *writting*, *cleanning*, *ridding* se reconocen como ortografía de -ing (y lo mismo para -ed y -s), no como ortografía en general.
+
+### Cambiado
+- Los temas del periodo 1 de Matemáticas y Grammar pasan a *Del periodo anterior*.
+- Caché del service worker: `brujula-v3.4.0`.
+
 ## [3.3.0] — 2026-12-05
 
 Física, periodo 2: **segunda ley de Newton** y **caída libre**, a partir del cuaderno (5 nov al 4 dic). Parcial con fecha por confirmar.

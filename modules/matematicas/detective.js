@@ -134,10 +134,49 @@
       fix: 'Primero igualo: ' + nc(b, m - d) + ' = ' + nc(G.parseNum(shiftDec(String(b), -d)), m) + ', luego sumo: ' + fmt(G.round(a + G.parseNum(shiftDec(String(b), -d)), 6)) + ' × 10' + sup(m) };
   };
 
+
+  /* ----- periodo 2: raíz, triángulos, área y monomios ----- */
+  const P2 = (k, fn) => { fn.p2 = true; D[k] = fn; };
+  P2('R_FALTA4', () => { const l = R(15, 45); const A = l * l;
+    return { topic: 'raiz', err: 'R_FALTA4', sentence: true, prompt: `Un terreno cuadrado tiene ${fmt(A)} m². ¿Cuántos metros de alambre se necesitan para cercarlo?`, wrong: 2,
+      steps: [`Datos: área = ${fmt(A)} m²`, `Lado = √${fmt(A)} = ${l} m`, `Resultado: ${l} m de alambre`], fix: `${l} m es solo un lado. La cerca rodea los 4: ${l} × 4 = ${4 * l} m` }; });
+  P2('R_METODO', () => { const r = pick([76, 68, 87, 94, 59]); const N = r * r; const a = Math.floor(r / 10); const cur = (Math.floor(N / 100) - a * a) * 100 + N % 100; const x = r % 10; const wx = x - 1;
+    return { topic: 'raiz', err: 'R_METODO', sentence: true, prompt: `Calcula √${N} con el método.`, wrong: 2,
+      steps: [`Periodos: ${String(N).slice(0, 2)} | ${String(N).slice(2)}. Primera cifra: ${a} (${a}² = ${a * a})`, `Resto ${Math.floor(N / 100) - a * a}, bajo ${String(N).slice(2)} → ${cur}. Doble: ${2 * a}`, `Busco la cifra: (${2 * a}${wx}) × ${wx} = ${(20 * a + wx) * wx} → cifra ${wx}`, `Resultado: √${N} = ${a}${wx} y sobra ${cur - (20 * a + wx) * wx}`],
+      fix: `${wx} no es la mayor que cabe: (${2 * a}${x}) × ${x} = ${(20 * a + x) * x}, que también cabe en ${cur}. La raíz es <b>${r}</b> (${r} × ${r} = ${fmt(N)}).` }; });
+  P2('R_HALF', () => { const r = R(12, 30); const N = r * r;
+    return { topic: 'cuadrados', err: 'R_HALF', sentence: true, prompt: `Un mosaico cuadrado tiene ${fmt(N)} azulejos. ¿Cuántos azulejos tiene cada fila?`, wrong: 1,
+      steps: [`Filas = columnas, así que busco la raíz de ${fmt(N)}`, `√${N} = ${fmt(N)} ÷ 2 = ${fmt(N / 2)}`, `Resultado: ${fmt(N / 2)} azulejos por fila`], fix: `La raíz no es la mitad: √${N} = ${r}, porque ${r} × ${r} = ${fmt(N)}` }; });
+  P2('T_360', () => { const a = R(30, 80), b = R(30, 70);
+    return { topic: 'triangulos', err: 'T_360', sentence: true, prompt: `Dos ángulos de un triángulo miden ${a}° y ${b}°. ¿Cuánto mide el tercero?`, wrong: 1,
+      steps: [`Datos: ${a}° y ${b}°`, `Los ángulos suman 360°: 360 − ${a} − ${b}`, `Resultado: ${360 - a - b}°`], fix: `En un triángulo suman 180°: 180 − ${a} − ${b} = ${180 - a - b}°` }; });
+  P2('T_DESIG', () => { const a = R(4, 7), b = R(3, 6); const c = a + b;
+    return { topic: 'triangulos', err: 'T_DESIG', sentence: true, prompt: `¿Se puede construir un triángulo con lados de ${a} cm, ${b} cm y ${c} cm?`, wrong: 1,
+      steps: [`Lado mayor: ${c} cm`, `${a} + ${b} = ${c}, que es igual al lado mayor, así que sí alcanza`, 'Resultado: sí existe'], fix: `Tiene que ser <b>mayor</b>, no igual: con ${a} + ${b} = ${c} los lados quedan acostados sobre el mayor. No existe.` }; });
+  P2('T_ESCALA', () => { const a = pick([35, 40, 55, 65, 70]);
+    return { topic: 'angulos', err: 'T_ESCALA', sentence: true, prompt: `Mide el ángulo (se ve agudo) con el transportador. Un lado va hacia la derecha.`, wrong: 1,
+      steps: ['Pongo el centro en el vértice y el 0 sobre el lado de la derecha', `Leo el número donde cruza el otro lado en la escala de adentro: ${180 - a}`, `Resultado: ${180 - a}°`], fix: `Si el lado inicial va a la derecha, se lee la escala que empieza en 0 a la derecha (la de afuera): ${a}°. Además, un ángulo agudo no puede medir ${180 - a}°.` }; });
+  P2('A_HALF', () => { const b = R(6, 18), h = R(4, 12);
+    return { topic: 'area', err: 'A_HALF', sentence: true, prompt: `Calcula el área de un triángulo de base ${b} cm y altura ${h} cm.`, wrong: 0,
+      steps: ['Fórmula: A = b × h', `Sustitución: ${b} × ${h}`, `Resultado: ${b * h} cm²`], fix: `El triángulo es medio rectángulo: A = b × h ÷ 2 = ${b * h} ÷ 2 = ${b * h / 2} cm²` }; });
+  P2('A_DIAM', () => { const d = pick([8, 10, 12, 14]); const r = d / 2;
+    return { topic: 'area', err: 'A_DIAM', sentence: true, prompt: `Calcula el área de un círculo de ${d} cm de diámetro (π = 3.1416).`, wrong: 0,
+      steps: [`Fórmula: A = π × r², con r = ${d} cm`, `Sustitución: 3.1416 × ${d} × ${d}`, `Resultado: ${fmt(Gen.round(3.1416 * d * d, 2))} cm²`], fix: `${d} cm es el diámetro; el radio es ${r} cm: A = 3.1416 × ${r} × ${r} = ${fmt(Gen.round(3.1416 * r * r, 2))} cm²` }; });
+  P2('A_PENT_P', () => { const l = pick([6, 8, 9, 10]); const ap = Gen.round(l * 0.688, 1);
+    return { topic: 'area', err: 'A_PENT_P', sentence: true, prompt: `Calcula el área de un pentágono regular de lado ${l} cm y apotema ${fmt(ap)} cm.`, wrong: 0,
+      steps: ['Fórmula: A = l × a ÷ 2', `Sustitución: ${l} × ${fmt(ap)} ÷ 2`, `Resultado: ${fmt(Gen.round(l * ap / 2, 2))} cm²`], fix: `Va el perímetro: P = 5 × ${l} = ${5 * l}; A = ${5 * l} × ${fmt(ap)} ÷ 2 = ${fmt(Gen.round(5 * l * ap / 2, 2))} cm²` }; });
+  P2('MONO_COEF', () => { const a = R(2, 6), b = -R(2, 6), m = R(2, 6), n = -R(2, 8);
+    return { topic: 'monomios', err: 'MONO_COEF', sentence: true, prompt: `Multiplica (${a}x${sup(m)})(${fmt(b)}x${sup(n)}).`, wrong: 0,
+      steps: [`Números: ${a} + (${fmt(b)}) = ${fmt(a + b)}`, `Exponentes: ${m} + (${fmt(n)}) = ${fmt(m + n)}`, `Resultado: ${fmt(a + b)}x${sup(m + n)}`], fix: `Los números se multiplican: ${a} × (${fmt(b)}) = ${fmt(a * b)} → ${fmt(a * b)}x${sup(m + n)}` }; });
+  P2('NC_EXP_SIGN2', () => { const a = -R(8, 14), b = -R(2, 6);
+    return { topic: 'monomios', err: 'NC_EXP_SIGN', sentence: true, prompt: `Simplifica x${sup(a)} ÷ x${sup(b)}.`, wrong: 1,
+      steps: ['División: arriba menos abajo', `${fmt(a)} − (${fmt(b)}) = ${fmt(a)} − ${-b} = ${fmt(a + b)}`, `Resultado: x${sup(a + b)}`], fix: `Restar un negativo es sumar: ${fmt(a)} − (${fmt(b)}) = ${fmt(a)} + ${-b} = ${fmt(a - b)} → x${sup(a - b)}` }; });
+
   // Cada error se pesa por cuántas veces ella lo ha cometido; los demás aparecen menos.
   function make(errCounts) {
     const keys = Object.keys(D);
-    const w = keys.map((k) => 1 + 2 * Math.min(4, (errCounts && errCounts[k]) || 0));
+    // Los casos del periodo actual pesan más que los del anterior
+    const w = keys.map((k) => (D[k].p2 ? 3 : 1) + 2 * Math.min(4, (errCounts && errCounts[k.replace(/\d+$/, '')]) || 0));
     let r = Math.random() * w.reduce((a, b) => a + b, 0), k = keys[keys.length - 1];
     for (let i = 0; i < keys.length; i++) { r -= w[i]; if (r <= 0) { k = keys[i]; break; } }
     const it = D[k]();

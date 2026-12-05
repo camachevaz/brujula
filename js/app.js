@@ -136,7 +136,7 @@
   window.addEventListener('hashchange', render);
 
   /* Si algo falla, mostrarlo en pantalla en lugar de dejarla en blanco */
-  const VERSION = '3.3.0';
+  const VERSION = '3.4.0';
   function showError(err, where) {
     try { console.error(err); } catch (e) { }
     const main = $('#main'); if (!main) return;
@@ -242,6 +242,7 @@
     if (it.type === 'num') return `<div class="answer"><input class="ans" id="in-v" inputmode="decimal" autocomplete="off" aria-label="respuesta" placeholder="Tu respuesta">${it.unit ? `<span class="unit">${it.unit}</span>` : ''}${pm('in-v')}</div>${it.hint ? `<p class="hint">${it.hint}</p>` : ''}`;
     if (it.type === 'exp') return `<div class="answer expans">${it.fields.map((l, i) => `<span class="expin"><span class="base">${l}</span><input class="sup-in" id="in-e${i}" inputmode="decimal" autocomplete="off" aria-label="exponente de ${l}">${pm('in-e' + i)}</span>`).join('')}</div><p class="hint">Escribe el exponente de cada letra.</p>`;
     if (it.type === 'nc') return `<div class="answer ncans"><input class="ans" id="in-c" inputmode="decimal" autocomplete="off" aria-label="coeficiente" placeholder="coeficiente"><span> × 10</span><span class="expin"><input class="sup-in" id="in-e" inputmode="decimal" autocomplete="off" aria-label="exponente">${pm('in-e')}</span></div>`;
+    if (it.type === 'mono') return `<div class="answer expans monoans"><span class="expin"><input class="ans coefin" id="in-c" inputmode="decimal" autocomplete="off" aria-label="coeficiente" placeholder="núm.">${pm('in-c')}</span>${it.fields.map((l, i) => `<span class="expin"><span class="base">${l}</span><input class="sup-in" id="in-e${i}" inputmode="decimal" autocomplete="off" aria-label="exponente de ${l}">${pm('in-e' + i)}</span>`).join('')}</div><p class="hint">Escribe el número (con su signo) y el exponente de cada letra. Si el número es 1, escribe 1.</p>`;
     if (it.type === 'mc') return `<div class="mc">${it.options.map((o, i) => `<button type="button" class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
     // Oración con huecos para escribir (idiomas): parts = ['She ', null, ' TV.'] — null es un hueco
     if (it.type === 'steps') { STEPITEMS[it.id] = it; return `<div class="gsteps" data-sid="${it.id}">${it.steps.map((st, k) => `<div class="gstep${k ? ' hidden' : ''}" data-k="${k}"><p class="gs-h"><span class="gs-n">${k + 1}</span><b>${st.label}</b></p><div class="gs-q">${st.q}</div>${st.kind === 'num' ? `<div class="answer"><input class="ans gs-in" inputmode="decimal" autocomplete="off" aria-label="${esc(st.label)}" placeholder="Tu respuesta">${st.unit ? `<span class="unit">${st.unit}</span>` : ''}</div>` : `<div class="mc gs-mc">${st.options.map((o, i) => `<button type="button" class="opt" data-i="${i}">${o}</button>`).join('')}</div>`}<div class="row gap mt gs-act"><button type="button" class="btn sm gs-chk">Comprobar paso</button></div><div class="gs-fb"></div></div>`).join('')}<p class="gs-done hidden small muted">Terminaste todos los pasos. Toca <b>Revisar</b> para guardar el resultado.</p></div>`; }
@@ -252,6 +253,7 @@
     if (it.type === 'num') return { v: $('#in-v', root).value };
     if (it.type === 'exp') return { e: it.fields.map((_, i) => $('#in-e' + i, root).value) };
     if (it.type === 'nc') return { c: $('#in-c', root).value, e: $('#in-e', root).value };
+    if (it.type === 'mono') return { c: $('#in-c', root).value, e: it.fields.map((_, i) => $('#in-e' + i, root).value) };
     if (it.type === 'mc') { const s = $('.opt.sel', root); return { choice: s ? Number(s.dataset.i) : null }; }
     if (it.type === 'txt') return { g: $$('.gapin', root).map((i) => i.value) };
     if (it.type === 'steps') return { log: (STEPITEMS[it.id] && STEPITEMS[it.id]._log) || [] };
@@ -288,7 +290,7 @@
   }
   // Oración completa con lo que escribió, para el registro
   const txtFilled = (it, g) => { let k = 0; return strip(it.parts.map((p) => p === null ? '[' + (g[k++] || '') + ']' : p).join('')); };
-  const inputText = (it, inp) => it.type === 'steps' ? 'pasos: ' + it.steps.map((_, k) => { const x = (inp.log || [])[k]; return !x ? '·' : x.err ? '✗' : '✓'; }).join('') : it.type === 'txt' ? txtFilled(it, inp.g) : it.type === 'num' ? inp.v : it.type === 'exp' ? it.fields.map((l, i) => l + '^' + inp.e[i]).join(' ') : it.type === 'nc' ? inp.c + ' × 10^' + inp.e : (inp.choice !== null ? strip(it.options[inp.choice]) : '');
+  const inputText = (it, inp) => it.type === 'steps' ? 'pasos: ' + it.steps.map((_, k) => { const x = (inp.log || [])[k]; return !x ? '·' : x.err ? '✗' : '✓'; }).join('') : it.type === 'txt' ? txtFilled(it, inp.g) : it.type === 'num' ? inp.v : it.type === 'exp' ? it.fields.map((l, i) => l + '^' + inp.e[i]).join(' ') : it.type === 'nc' ? inp.c + ' × 10^' + inp.e : it.type === 'mono' ? inp.c + ' ' + it.fields.map((l, i) => l + '^' + inp.e[i]).join(' ') : (inp.choice !== null ? strip(it.options[inp.choice]) : '');
   const qText = (it) => (strip(it.prompt) + (it.type === 'txt' ? ' ' + txtFilled(it, it.parts.map(() => '___')).replace(/\[___\]/g, '___') : '')).slice(0, 160);
   function wireInputs(root, onEnter) {
     wireSteps(root);

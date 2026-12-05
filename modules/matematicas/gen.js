@@ -456,7 +456,7 @@
     };
   }
   function genSuma() {
-    const a = oneDec(), b = oneDec(), m = R(2, 7), d = R(1, 3), n = m - d;
+    const a = oneDec(), b = oneDec(), m = Math.random() < 0.4 ? -R(1, 6) : R(2, 7), d = R(1, 3), n = m - d; // exponentes negativos: hueco del examen 1
     const neg = Math.random() < 0.3;
     const V = a * Math.pow(10, m) + (neg ? -1 : 1) * b * Math.pow(10, n);
     const E0 = Math.floor(Math.log10(V)); const C = round(V / Math.pow(10, E0), 8);

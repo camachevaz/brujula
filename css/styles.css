@@ -424,3 +424,30 @@ body.has-fbar #toast { bottom: calc(140px + env(safe-area-inset-bottom)); }
 .cart-track svg, .drop-lab svg { width: 100%; height: auto; max-height: 320px; }
 .cart-b { fill: var(--accent); opacity: .85; }
 svg.drop { width: 100%; max-width: 200px; height: auto; }
+.monoans .coefin { width: 5.5rem; }
+svg.fig { width: 100%; max-width: 300px; height: auto; display: block; margin: .4rem 0; }
+svg.fig.sm { max-width: 160px; }
+svg.fig.prot { max-width: 380px; }
+.fig-s { fill: color-mix(in srgb, var(--accent) 14%, transparent); stroke: var(--text); stroke-width: 2; }
+.fig-l { stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; }
+.fig-d { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.fig-p { fill: var(--text); }
+.fig-t { fill: var(--text); font: 12px var(--font); text-anchor: middle; }
+.ang-arc { fill: none; stroke: var(--accent); stroke-width: 2; }
+.pr-body { fill: color-mix(in srgb, var(--accent) 8%, transparent); stroke: var(--muted); stroke-width: 1.5; }
+.pr-tick { stroke: var(--muted); stroke-width: 1; }
+.pr-out { fill: var(--text); font: 9px var(--font); text-anchor: middle; }
+.pr-in { fill: var(--muted); font: 8px var(--font); text-anchor: middle; }
+.pr-ray { stroke: var(--neg); stroke-width: 2.5; stroke-linecap: round; }
+.sq-lab svg { width: 100%; max-width: 300px; height: auto; display: block; margin: .5rem auto; }
+.sq-c { fill: color-mix(in srgb, var(--accent) 55%, transparent); }
+.sq-x { fill: color-mix(in srgb, var(--neg) 60%, transparent); }
+.tri-lab svg { width: 100%; max-width: 420px; height: auto; display: block; }
+.arc-a, .arc-b { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.angrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: .4rem; text-align: center; }
+.angrow svg.fig.sm { margin: 0 auto; }
+.vhint { display: inline-block; font-family: var(--font); font-size: .72em; line-height: 1.4; vertical-align: middle; padding: .05em .5em; margin: 0 .15em; border: 1px dashed var(--accent); border-radius: 999px; color: var(--muted); background: transparent; white-space: nowrap; }
+.qgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .5rem; }
+.qgrid > div { border: 1px solid var(--line); border-radius: var(--r-sm); padding: .4rem .6rem; background: var(--surface-2); }
+.qgrid h4 { margin: 0 0 .2rem; font-size: .85rem; color: var(--muted); }
+.seg.wrap { flex-wrap: wrap; }

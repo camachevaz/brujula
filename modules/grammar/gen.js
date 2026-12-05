@@ -30,6 +30,7 @@
     G_ORDER: { t: 'Orden de las palabras', m: 'En preguntas, el auxiliar va primero: Does she…? Is he…? Are they going to…? En negativo, not va justo después del auxiliar.', lens: 'g-ps-pasos' },
     G_USE: { t: 'Revisa para qué se usa', m: 'going to sirve para planes y para predecir algo que ya se ve venir (evidencia). Present simple: rutinas y hechos. Present continuous: lo que pasa ahora o es temporal.', lens: 'g-fut-usos' },
     G_SUBJ: { t: 'Revisa el sujeto', m: 'Una persona (hombre) → he; (mujer) → she; una cosa o animal → it; varias → they; otra persona y yo → we.', lens: 'g-be-equipos' },
+    G_NOVERB: { t: 'Falta el verbo', m: 'La etiqueta <b>verbo: …</b> junto al espacio no es parte de la oración: te dice qué verbo usar. Escríbelo tú dentro del espacio, en la forma correcta (por ejemplo: are going to <b>speak</b>).', lens: null },
     G_SPELL: { t: 'Revisa la ortografía', m: 'La estructura va bien, pero alguna palabra está mal escrita. Compárala con la respuesta correcta.', lens: null }
   };
 
@@ -59,6 +60,7 @@
     ['care', 'cares', 'caring', 'cared'], ['love', 'loves', 'loving', 'loved'], ['understand', 'understands', 'understanding', 'understood', 1],
     ['hate', 'hates', 'hating', 'hated'], ['tell', 'tells', 'telling', 'told', 1], ['find', 'finds', 'finding', 'found', 1], ['give', 'gives', 'giving', 'gave', 1]
   ].forEach(([b, s, ing, past, irr]) => { V[b] = { b, s, ing, past, irr: !!irr }; });
+ const VFORMS = new Set(); Object.values(V).forEach((v) => [v.b, v.s, v.ing, v.past].forEach((x) => VFORMS.add(x)));
   // Formas "ingenuas" (lo que sale si se aplica la regla sin fijarse): sirven para reconocer errores de ortografía
   const naiveS = (b) => b + 's';
   const naiveIng = (b) => b + 'ing';
@@ -152,6 +154,17 @@
       const E = expand(s);
       if (A.includes(E)) return badC ? bad('G_CONTR') : ok();
       for (const v of variants || []) if (expand(v.a) === E && !A.includes(expand(v.a))) return bad(v.err);
+      const ew = E.split(' ');
+      for (const a of A) {
+        const aw = a.split(' ');
+        // Escribió todo menos el verbo (la pista se leyó como parte de la oración)
+        if (ew.length === aw.length - 1) for (let i = 0; i < aw.length; i++) { if (VFORMS.has(aw[i]) && aw.slice(0, i).concat(aw.slice(i + 1)).join(' ') === E) return bad('G_NOVERB'); }
+        // Una sola palabra mal escrita: ¿de qué regla?
+        if (ew.length === aw.length) {
+          const diff = aw.map((w, i) => [w, ew[i]]).filter(([x, y]) => x !== y);
+          if (diff.length === 1) { const [y, x] = diff[0]; if (lev(x, y) <= 2) { if (/ing$/.test(y) && /ing$/.test(x)) return bad('G_SPELL_ING'); if (/ed$/.test(y) && /e?d$/.test(x) && VFORMS.has(y)) return bad('G_SPELL_ED'); if (/s$/.test(y) && /s$/.test(x) && VFORMS.has(y)) return bad('G_SPELL_S'); } }
+        }
+      }
       if (A.some((a) => a.length > 3 && lev(a, E) <= 2)) return bad('G_SPELL');
       return bad('GENERIC');
     };
@@ -167,12 +180,12 @@
   }
   // Ejercicio de huecos. parts: texto y null (hueco)
   function txtItem(prompt, parts, answers, variants, solution, extra) {
-    const full = (ans) => { let k = 0; const w = ans.split('|'); return parts.map((p) => (p === null ? '<b>' + (w[k++] || '') + '</b>' : p.replace(/ <span class="muted">\([^)]*\)<\/span>/, ''))).join(''); };
+    const full = (ans) => { let k = 0; const w = ans.split('|'); return parts.map((p) => (p === null ? '<b>' + (w[k++] || '') + '</b>' : p.replace(/ <span class="(vhint|muted)"[^>]*>[^<]*<\/span>/g, ''))).join(''); };
     const A = answers.map((a) => a.replace(/\|/g, ' ')); const AE = A.map(expand);
     const vs = variants.map((v) => ({ a: v.a.replace(/\|/g, ' '), err: v.err })).filter((v) => !AE.includes(expand(v.a)));
     return Object.assign({ type: 'txt', prompt, parts, answerText: answers[0].replace(/\|/g, ' … '), solution: solution + `<p class="en">${full(answers[0])}</p>`, check: txtCheck(A, vs) }, extra || {});
   }
-  const hintV = (b) => ` <span class="muted">(${b})</span>`;
+  const hintV = (b) => ` <span class="vhint" lang="es" title="Verbo que debes usar: escríbelo en el espacio">verbo: ${b}</span>`;
   const dedupe = (vs) => { const seen = new Set(); return vs.filter((v) => { const k = expand(v.a.replace(/\|/g, ' ')); if (seen.has(k)) return false; seen.add(k); return true; }); };
   function sRule(v) {
     if (v.b === 'have') return 'have es especial: <b>has</b>.';
@@ -477,5 +490,5 @@
 
   global.Brujula.addExercises('gra', { ERR, SUBS });
   global.Brujula.subject('gra', { diag: DIAG, sim: SIM });
-  global.GraKit = { V, PRON, NAMES, be, wasW, presS, doW, dont, beNeg, wasNeg, expand, norm, sRule, ingRule, edRule, frame, actFrame, T_PS, T_PC, T_FUT, T_PAST, T_PASTC, naiveEd, naiveS, naiveIng };
+  global.GraKit = { txtItem, mcItem, dedupe, VFORMS, capFirst, subj, V, PRON, NAMES, be, wasW, presS, doW, dont, beNeg, wasNeg, expand, norm, sRule, ingRule, edRule, frame, actFrame, T_PS, T_PC, T_FUT, T_PAST, T_PASTC, naiveEd, naiveS, naiveIng };
 })(typeof window !== 'undefined' ? window : globalThis);
